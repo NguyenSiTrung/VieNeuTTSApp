@@ -1,8 +1,12 @@
 # PySide6 / QML Style Guide
 
+<!-- refreshed 2026-11-30: clarified single-process VieNeu default vs optional Qwen framed-IPC subprocess -->
+
 ## Architecture
-- Single-process app (no IPC/port). UI in QML (Qt Quick); Python bridge
-  via `QObject` signals/slots.
+- Single-process app for the default VieNeu engine (no network port); optional
+  Qwen 0.6B profiles (`pytorch` / `gguf`) run in an isolated model-host
+  subprocess over framed stdin/stdout IPC (`core/qwen_protocol.py`). UI in QML
+  (Qt Quick); Python bridge via `QObject` signals/slots.
 - Keep UI-framework-agnostic layers (`TTSEngine`, `detector`, controllers)
   separate from QML/Widgets so they can be tested in isolation.
 - The `Vieneu()` instance lives in one worker `QThread` and is never

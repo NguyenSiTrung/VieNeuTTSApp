@@ -1,11 +1,15 @@
 # Python Style Guide
 
+<!-- refreshed 2026-11-30: synced line-length (100), default ruff quotes, and local/release gate wording with pyproject.toml -->
+
 > Applies to all `.py` in the repo. Based on PEP 8, enforced by `ruff`.
 
 ## Formatting & Linting
 - `ruff` for lint + format; do not mix with `black`/`flake8`.
-- 88-char line length; single quotes preferred; import sorting via ruff.
-- `ruff check .` and `ruff format --check .` must pass in CI.
+- 100-char line length (configured in `pyproject.toml` `[tool.ruff]`); ruff
+  default formatting (double quotes) and import sorting.
+- `ruff check .` and `ruff format --check .` must pass locally before every
+  commit and in the release workflow.
 
 ## Type Hints
 - Annotate all public functions and dataclass fields.

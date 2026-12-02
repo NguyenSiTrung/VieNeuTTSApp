@@ -40,12 +40,15 @@ from vienetts_app.core.cuda_runtime import (
     activate_cuda_runtime,
 )
 from vienetts_app.core.engine_profiles import (
+    APP_SAMPLE_RATE,
     VIENEU,
     EngineId,
     EngineProfileError,
     get_capabilities,
 )
 from vienetts_app.core.models import _check_model_repo
+from vienetts_app.core.streaming_resampler import StreamingResampler
+from vienetts_app.core.synthesis_context import check_phoneme_dict
 from vienetts_app.core.text_segmentation import (  # noqa: F401  (re-exported)
     DEFAULT_MAX_CHARS,
     QWEN_MAX_CHARS,
@@ -92,6 +95,13 @@ def _hub_weight_errors() -> tuple[type[BaseException], ...]:
 
 
 VOICES_FILENAME = "voices.json"
+NANO_VOICES_FILENAME = "voices_nano.json"
+_VIENEU_MODES = frozenset(("v3turbo", "v3nano"))
+
+
+def voices_filename_for_mode(mode: str = "v3turbo") -> str:
+    """Persisted voices JSON filename for ``mode`` (Turbo and Nano stay separate)."""
+    return NANO_VOICES_FILENAME if mode == "v3nano" else VOICES_FILENAME
 
 
 class TTSEngineError(RuntimeError):
@@ -355,16 +365,28 @@ def _ort_session_tuning(tuning: OrtTuning | None) -> Iterator[None]:
 def _sdk_stream_chunk_frames(tts: Any, chunk_frames: int | None) -> Iterator[None]:
     """Make the SDK's frame-level stream use ``chunk_frames`` inside the block.
 
-    ``vieneu.Vieneu.infer_stream`` (3.3.x) drops unknown kwargs and calls
-    ``self.engine.infer_stream(...)`` without ``chunk_frames`` (default 25),
-    so the cap is bound on an instance attribute that shadows the inner
-    engine's method for this stream only. The SDK's adaptive lead-in still
-    shrinks chunks while synthesis trails real time; the cap shapes chunks
-    once synthesis runs ahead, which is the export case on fast hardware.
+    ``vieneu.Vieneu.infer_stream`` drops unknown kwargs and on ONNX/CPU (or
+    non-fused PyTorch) calls ``self.engine.infer_stream(...)`` without
+    ``chunk_frames`` (default 25), so the cap is bound on an instance attribute
+    that shadows the inner engine's method for this stream only.
+
+    In ``vieneu>=3.7``, CUDA/PyTorch ``infer_stream`` routes through the fused
+    continuous-batching scheduler (``_get_stream_scheduler``) when
+    ``_fused_available()`` is True rather than calling ``inner.infer_stream``,
+    so we leave the inner engine untouched on that path.
     """
+    if chunk_frames is None:
+        yield
+        return
+    fused_check = getattr(tts, "_fused_available", None)
+    if str(getattr(tts, "backend", "")) == "pytorch" and callable(fused_check):
+        with contextlib.suppress(Exception):
+            if fused_check():
+                yield
+                return
     inner = getattr(tts, "engine", None)
     original = getattr(inner, "infer_stream", None) if inner is not None else None
-    if chunk_frames is None or not callable(original):
+    if not callable(original):
         yield
         return
 
@@ -386,6 +408,86 @@ def _sdk_stream_chunk_frames(tts: Any, chunk_frames: int | None) -> Iterator[Non
         else:
             with contextlib.suppress(AttributeError):
                 del inner.infer_stream
+
+
+@contextlib.contextmanager
+def _nano_phoneme_dict_scope(
+    mode: str, phoneme_dict: Mapping[str, str] | None
+) -> Iterator[None]:
+    """Apply ``phoneme_dict`` during ``v3nano`` synthesis (single-owner worker).
+
+    ``vieneu 3.8.6`` forwards ``phoneme_dict`` natively in ``v3turbo``, while
+    ``v3nano`` calls its module-level ``phonemize_text_with_emotions(chunk)``
+    without forwarding ``phoneme_dict``. Wrapping that binding for the call
+    keeps pronunciation overrides working identically across both VieNeu modes.
+    """
+    if mode != "v3nano" or not phoneme_dict:
+        yield
+        return
+    try:
+        from vieneu import v3nano as _v3nano
+    except ImportError:
+        yield
+        return
+    original = getattr(_v3nano, "phonemize_text_with_emotions", None)
+    if not callable(original):
+        yield
+        return
+    overrides = dict(phoneme_dict)
+
+    def _patched(text: str, *args: Any, **kwargs: Any) -> str:
+        kwargs.setdefault("phoneme_dict", overrides)
+        return original(text, *args, **kwargs)
+
+    with _SDK_PATCH_LOCK:
+        _v3nano.phonemize_text_with_emotions = _patched
+        try:
+            yield
+        finally:
+            _v3nano.phonemize_text_with_emotions = original
+
+
+def _strip_pad_frame(codes: np.ndarray | None) -> np.ndarray | None:
+    """Drop legacy trailing encoder pad frame (codebook-0 == 455, #198)."""
+    if codes is None:
+        return None
+    try:
+        from vieneu_utils.core_utils import strip_encoder_pad_frame
+    except ImportError:
+        return codes
+    return np.asarray(strip_encoder_pad_frame(codes), dtype=np.int64)
+
+
+def _resample_stream(
+    chunks: Iterator[np.ndarray], src_rate: int, dst_rate: int = APP_SAMPLE_RATE
+) -> Iterator[np.ndarray]:
+    """Stream-resample chunks from ``src_rate`` to ``dst_rate`` without clicks."""
+    if src_rate == dst_rate:
+        yield from chunks
+        return
+    resampler = StreamingResampler(src_rate, dst_rate)
+    for raw in chunks:
+        arr = np.ascontiguousarray(raw, dtype=np.float32)
+        if arr.size == 0:
+            continue
+        out = resampler.push(arr)
+        if out.size:
+            yield out
+    tail = resampler.flush()
+    if tail.size:
+        yield tail
+
+
+def _resample_waveform(
+    wav: np.ndarray, src_rate: int, dst_rate: int = APP_SAMPLE_RATE
+) -> np.ndarray:
+    """Resample one whole mono float32 waveform from ``src_rate`` to ``dst_rate``."""
+    arr = np.ascontiguousarray(wav, dtype=np.float32)
+    if src_rate == dst_rate or arr.size == 0:
+        return arr
+    resampler = StreamingResampler(src_rate, dst_rate)
+    parts = [part for part in (resampler.push(arr), resampler.flush()) if part.size]
+    return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
 
 # A short phrase with a number and a date so prewarm exercises the normalizer's
@@ -410,10 +512,22 @@ def _warm_sdk_text_pipeline(phrase: str) -> list[str]:
     return [phonemize_text_with_emotions(chunk) for chunk in normalize_to_chunks_v3(phrase)]
 
 
-def _default_asset_path() -> Path:
+def _default_asset_path(mode: str = "v3turbo") -> Path:
     from vieneu import __file__ as vieneu_file  # deferred import
 
-    return Path(vieneu_file).parent / "assets" / "voices_v3_turbo.json"
+    filename = "voices_v3_nano.json" if mode == "v3nano" else "voices_v3_turbo.json"
+    return Path(vieneu_file).parent / "assets" / filename
+
+
+def _featured_rank(entry: Mapping[str, Any]) -> int | None:
+    raw = entry.get("featured")
+    if isinstance(raw, bool) or raw is None:
+        return None
+    try:
+        rank = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return rank if rank > 0 else None
 
 
 @lru_cache(maxsize=8)
@@ -444,10 +558,10 @@ def _read_voices_json(path: Path) -> dict[str, dict[str, Any]]:
     Missing file, corrupt JSON, or a non-dict payload all degrade to an empty
     dict with a logged warning — the catalog/persistence layer must never take
     the app down (FR-3.4, NFR-3 robustness). Parsed results are cached per
-    (path, mtime, size): startup reads the 132 KB SDK asset twice (catalog
-    build + clone-name filter), and every write path is an atomic replace
-    that bumps the mtime — so callers always observe the latest content.
-    Callers must treat the returned dict as read-only (it is shared).
+    (path, mtime, size): startup reads the SDK asset twice (catalog build +
+    clone-name filter), and every write path is an atomic replace that bumps
+    the mtime — so callers always observe the latest content. Callers must
+    treat the returned dict as read-only (it is shared).
     """
     try:
         stat = path.stat()
@@ -456,39 +570,88 @@ def _read_voices_json(path: Path) -> dict[str, dict[str, Any]]:
     return _cached_presets(str(path), stat.st_mtime_ns, stat.st_size)
 
 
-def preset_voices(asset_path: Path | None = None) -> list[dict[str, str]]:
+def preset_voices(
+    asset_path: Path | None = None, *, mode: str = "v3turbo"
+) -> list[dict[str, str]]:
     """Return the SDK preset catalog WITHOUT initializing any model (FR-3.1).
 
-    Reads the vieneu 3.3.0 asset JSON (``vieneu/assets/voices_v3_turbo.json``;
-    path injectable for tests) and returns one ``{"name", "description",
-    "gender", "style"}`` dict per preset, in asset order. Missing or corrupt
-    asset → empty list + logged warning (never crash the UI).
+    Reads the vieneu 3.8.6 asset JSON (``voices_v3_turbo.json`` or
+    ``voices_v3_nano.json``; path injectable for tests) and returns one
+    ``{"name", "description", "gender", "style"}`` dict per preset, editors'
+    picks (``featured`` 1..N) first and then the remaining presets in asset
+    order. Missing or corrupt asset → empty list + logged warning.
     """
-    path = _default_asset_path() if asset_path is None else Path(asset_path)
+    path = _default_asset_path(mode) if asset_path is None else Path(asset_path)
     presets = _read_voices_json(path)
+    ordered = sorted(
+        presets.items(),
+        key=lambda kv: (_featured_rank(kv[1]) is None, _featured_rank(kv[1]) or 0),
+    )
     return [
         {
             "name": name,
             "description": str(entry.get("description") or ""),
             "gender": str(entry.get("gender") or ""),
-            "style": str(entry.get("style") or ""),
+            "style": str(entry.get("style") or "") if isinstance(entry.get("style"), str) else "",
         }
-        for name, entry in presets.items()
+        for name, entry in ordered
     ]
 
 
-def _preset_names(asset_path: Path | None = None) -> set[str]:
-    return {entry["name"] for entry in preset_voices(asset_path)}
+def featured_voice_ranks(
+    asset_path: Path | None = None, *, mode: str = "v3turbo"
+) -> dict[str, int]:
+    """Return ``{preset_name: featured_rank}`` for editors' picks in the asset."""
+    path = _default_asset_path(mode) if asset_path is None else Path(asset_path)
+    presets = _read_voices_json(path)
+    ranks: dict[str, int] = {}
+    for name, entry in presets.items():
+        rank = _featured_rank(entry)
+        if rank is not None:
+            ranks[name] = rank
+    return ranks
 
 
-def saved_voice_names(voices_dir: str | Path, asset_path: Path | None = None) -> list[str]:
-    """Names in ``<voices_dir>/voices.json`` that are NOT SDK preset names.
+def voice_aliases(asset_path: Path | None = None, *, mode: str = "v3turbo") -> dict[str, str]:
+    """Return ``{alias: canonical_preset_name}`` from the SDK asset JSON."""
+    path = _default_asset_path(mode) if asset_path is None else Path(asset_path)
+    presets = _read_voices_json(path)
+    aliases: dict[str, str] = {}
+    for name, entry in presets.items():
+        raw_aliases = entry.get("aliases")
+        if not isinstance(raw_aliases, list):
+            continue
+        for alias in raw_aliases:
+            if isinstance(alias, str) and alias and alias != name and alias not in presets:
+                aliases[alias] = name
+    return aliases
+
+
+def resolve_voice_alias(
+    name: str, asset_path: Path | None = None, *, mode: str = "v3turbo"
+) -> str:
+    """Resolve a renamed SDK preset alias (e.g. ``"Minh Quân"`` → ``"Hải Đăng"``)."""
+    if not name:
+        return name
+    return voice_aliases(asset_path, mode=mode).get(name, name)
+
+
+def _preset_names(asset_path: Path | None = None, *, mode: str = "v3turbo") -> set[str]:
+    names = {entry["name"] for entry in preset_voices(asset_path, mode=mode)}
+    names.update(voice_aliases(asset_path, mode=mode).keys())
+    return names
+
+
+def saved_voice_names(
+    voices_dir: str | Path, asset_path: Path | None = None, *, mode: str = "v3turbo"
+) -> list[str]:
+    """Names in ``<voices_dir>/voices*.json`` that are NOT SDK preset names or aliases.
 
     Lets the UI list cloned voices WITHOUT initializing the engine (NFR-3.1);
     order is preserved. Any read problem → empty list (see _read_voices_json).
     """
-    persisted = _read_voices_json(Path(voices_dir) / VOICES_FILENAME)
-    sdk_names = _preset_names(asset_path)
+    persisted = _read_voices_json(Path(voices_dir) / voices_filename_for_mode(mode))
+    sdk_names = _preset_names(asset_path, mode=mode)
     return [name for name in persisted if name not in sdk_names]
 
 
@@ -511,7 +674,11 @@ class TTSEngine:
         ort_tuning: OrtTuning | None = None,
         export_chunk_frames: int | None = None,
         export_batch_size: int | None = None,
+        mode: str = "v3turbo",
+        phoneme_dict: Mapping[str, str] | None = None,
     ) -> None:
+        if mode not in _VIENEU_MODES:
+            raise ValueError(f"mode must be one of {sorted(_VIENEU_MODES)}, got {mode!r}")
         if threads is not None and (
             not isinstance(threads, int) or isinstance(threads, bool) or threads < 0
         ):
@@ -540,6 +707,10 @@ class TTSEngine:
         # validated here too so a bad value fails fast at the engine seam.
         if model_repo is not None:
             _check_model_repo(model_repo)
+        self._mode = mode
+        self._phoneme_dict: dict[str, str] = (
+            check_phoneme_dict(phoneme_dict) if phoneme_dict else {}
+        )
         self._factory = factory or _default_factory
         self._ort_tuning = ort_tuning
         # Codec chunk cap for export streams (perf 7.2); None = the SDK's own.
@@ -547,21 +718,30 @@ class TTSEngine:
         # Segments per SDK infer_batch call for PyTorch exports (perf 7.3);
         # None = off, every segment streams on its own.
         self._export_batch_size = export_batch_size
-        self._init_kwargs: dict[str, Any] = {"backend": backend, "precision": precision}
-        if threads is not None:
-            self._init_kwargs["threads"] = threads
-        if max_batch_size is not None:
-            self._init_kwargs["max_batch_size"] = max_batch_size
-        self._managed_model = managed_model
-        if managed_model is not None:
-            self._init_kwargs["backbone_repo"] = str(managed_model.backbone_dir)
-            self._init_kwargs["onnx_dir"] = str(managed_model.onnx_dir)
-            self._init_kwargs["codec_dir"] = str(managed_model.codec_dir)
-        elif model_repo:
-            self._init_kwargs["backbone_repo"] = model_repo
-        self._model_repo = model_repo or ""
-        self._cuda_runtime = cuda_runtime
-        self._cuda_driver_state = cuda_driver_state
+        if mode == "v3nano":
+            self._init_kwargs: dict[str, Any] = {"mode": "v3nano"}
+            if threads is not None:
+                self._init_kwargs["threads"] = threads
+            self._managed_model = None
+            self._model_repo = ""
+            self._cuda_runtime = None
+            self._cuda_driver_state = None
+        else:
+            self._init_kwargs = {"backend": backend, "precision": precision}
+            if threads is not None:
+                self._init_kwargs["threads"] = threads
+            if max_batch_size is not None:
+                self._init_kwargs["max_batch_size"] = max_batch_size
+            self._managed_model = managed_model
+            if managed_model is not None:
+                self._init_kwargs["backbone_repo"] = str(managed_model.backbone_dir)
+                self._init_kwargs["onnx_dir"] = str(managed_model.onnx_dir)
+                self._init_kwargs["codec_dir"] = str(managed_model.codec_dir)
+            elif model_repo:
+                self._init_kwargs["backbone_repo"] = model_repo
+            self._model_repo = model_repo or ""
+            self._cuda_runtime = cuda_runtime
+            self._cuda_driver_state = cuda_driver_state
         self._cuda_gate_timeout = float(cuda_gate_timeout)
         self._cuda_activation: RuntimeActivation | None = None
         self._tts: Any = None
@@ -574,6 +754,26 @@ class TTSEngine:
     # ── lifecycle ───────────────────────────────────────────────────────────
 
     @property
+    def mode(self) -> str:
+        return self._mode
+
+    @property
+    def phoneme_dict(self) -> dict[str, str]:
+        return dict(self._phoneme_dict)
+
+    def set_phoneme_dict(self, phoneme_dict: Mapping[str, str] | None) -> None:
+        """Update default pronunciation overrides used when a call gives none."""
+        self._phoneme_dict = check_phoneme_dict(phoneme_dict) if phoneme_dict else {}
+
+    def _effective_phoneme_dict(
+        self, override: Mapping[str, str] | None
+    ) -> dict[str, str] | None:
+        if override is not None:
+            cleaned = check_phoneme_dict(override)
+            return cleaned or None
+        return dict(self._phoneme_dict) if self._phoneme_dict else None
+
+    @property
     def is_initialized(self) -> bool:
         return self._tts is not None
 
@@ -581,6 +781,8 @@ class TTSEngine:
     def sample_rate(self) -> int:
         if self._tts is None:
             raise TTSEngineError("engine is not initialized; run a request first")
+        if self._mode == "v3nano":
+            return APP_SAMPLE_RATE
         return int(self._tts.sample_rate)
 
     @property
@@ -632,9 +834,9 @@ class TTSEngine:
             from vienetts_app import ensure_windowed_stdio
 
             ensure_windowed_stdio()
-            if self._init_kwargs["backend"] == "auto":
+            if self._init_kwargs.get("backend") == "auto":
                 self._resolve_auto_backend()
-            if self._init_kwargs["backend"] == "torch":
+            if self._init_kwargs.get("backend") == "torch":
                 if self._cuda_runtime is None:
                     raise TTSEngineError(
                         "The managed CUDA runtime is not installed. Install the CUDA runtime "
@@ -679,10 +881,13 @@ class TTSEngine:
                 if _is_weights_missing_exception(exc):
                     # Weights absent (missing/offline HF cache, FR-4.6c) — a
                     # distinct actionable case, not a generic engine fault.
-                    raise ModelsMissingError(
-                        _models_missing_message(exc, repo=self._model_repo or None)
-                    ) from exc
-                if self._init_kwargs["backend"] == "torch" and (
+                    repo_hint = (
+                        "pnnbao-ump/VieNeu-TTS-v3-Nano"
+                        if self._mode == "v3nano"
+                        else (self._model_repo or None)
+                    )
+                    raise ModelsMissingError(_models_missing_message(exc, repo=repo_hint)) from exc
+                if self._init_kwargs.get("backend") == "torch" and (
                     isinstance(exc, OSError)
                     or (isinstance(exc, ImportError) and _is_cuda_loader_import_error(exc))
                 ):
@@ -739,16 +944,17 @@ class TTSEngine:
     def _merge_persisted_voices(self, tts: Any) -> None:
         """Re-inject persisted cloned voices after (re)initialization (FR-3.4).
 
-        PRIVATE-ATTR COUPLING: vieneu 3.3.0 (pinned) exposes the live voice
-        registry as ``tts._preset_voices`` (dict name → {"description",
-        "gender", "style", "speaker_emb": np.float32, "codes": np.int64}) and
-        offers no public API to load voices from a custom path. We therefore
-        write into that dict directly, converting the persisted JSON lists to
-        the dtypes the SDK uses (missing → None). Names already registered by
-        the SDK win — persisted entries never clobber live presets. A corrupt
-        file is logged and skipped: engine init must never fail over it.
+        PRIVATE-ATTR COUPLING: vieneu 3.8.6 (pinned) exposes the live voice
+        registry as ``tts._preset_voices`` and offers no public API to load
+        voices from a custom path. Names already registered by the SDK (or
+        resolving to a preset alias) win — persisted entries never clobber live
+        presets. For v3 Turbo, restored ``codes`` are sanitized with
+        ``strip_encoder_pad_frame`` to drop the legacy 455 encoder pad frame
+        (#198). For v3 Nano, ``style`` (``[50, 256]`` float32) is restored from
+        ``voices_nano.json`` so Turbo and Nano clones stay isolated.
         """
-        persisted = _read_voices_json(self._voices_dir / VOICES_FILENAME)
+        assert self._voices_dir is not None
+        persisted = _read_voices_json(self._voices_dir / voices_filename_for_mode(self._mode))
         if not persisted:
             return
         registry = getattr(tts, "_preset_voices", None)
@@ -758,26 +964,52 @@ class TTSEngine:
                 self._voices_dir,
             )
             return
+        aliases = getattr(tts, "_voice_aliases", None)
+        alias_names = set(aliases.keys()) if isinstance(aliases, dict) else set()
         injected = 0
         for name, entry in persisted.items():
-            if name in registry:
+            if name in registry or name in alias_names:
                 continue
             try:
                 emb = entry.get("speaker_emb")
-                codes = entry.get("codes")
                 if emb is not None and not isinstance(emb, list):
                     raise TypeError(f"speaker_emb must be a list, got {type(emb).__name__}")
-                if codes is not None and not isinstance(codes, list):
-                    raise TypeError(f"codes must be a list, got {type(codes).__name__}")
                 speaker_emb = None if emb is None else np.asarray(emb, dtype=np.float32)
-                voice_codes = None if codes is None else np.asarray(codes, dtype=np.int64)
-                registry[name] = {
-                    "description": str(entry.get("description") or ""),
-                    "gender": str(entry.get("gender") or ""),
-                    "style": str(entry.get("style") or ""),
-                    "speaker_emb": speaker_emb,
-                    "codes": voice_codes,
-                }
+                if self._mode == "v3nano":
+                    raw_style = entry.get("style")
+                    if raw_style is None:
+                        raw_style = entry.get("codes")
+                    if raw_style is not None and not isinstance(raw_style, list):
+                        raise TypeError(
+                            f"style must be a list for v3nano, got {type(raw_style).__name__}"
+                        )
+                    style_arr = (
+                        None if raw_style is None else np.asarray(raw_style, dtype=np.float32)
+                    )
+                    registry[name] = {
+                        "description": str(entry.get("description") or ""),
+                        "gender": str(entry.get("gender") or ""),
+                        "style": style_arr,
+                        "codes": style_arr,
+                        "speaker_emb": speaker_emb,
+                        "podcast": True,
+                    }
+                else:
+                    codes = entry.get("codes")
+                    if codes is not None and not isinstance(codes, list):
+                        raise TypeError(f"codes must be a list, got {type(codes).__name__}")
+                    voice_codes = (
+                        None
+                        if codes is None
+                        else _strip_pad_frame(np.asarray(codes, dtype=np.int64))
+                    )
+                    registry[name] = {
+                        "description": str(entry.get("description") or ""),
+                        "gender": str(entry.get("gender") or ""),
+                        "style": str(entry.get("style") or ""),
+                        "speaker_emb": speaker_emb,
+                        "codes": voice_codes,
+                    }
             except (TypeError, ValueError, OverflowError) as exc:
                 logger.warning(
                     "Skipping corrupt persisted voice %r from %s (%s)",
@@ -791,7 +1023,7 @@ class TTSEngine:
             logger.info("Restored %d persisted voice(s) from %s", injected, self._voices_dir)
 
     def persist_voices(self) -> Path:
-        """Write ALL current voices to ``<voices_dir>/voices.json`` (FR-3.4).
+        """Write ALL current voices to ``<voices_dir>/voices*.json`` (FR-3.4).
 
         Redirects the SDK's default (site-packages) persistence into app data.
         Requires an initialized engine (voices only exist once the SDK has
@@ -802,7 +1034,7 @@ class TTSEngine:
             raise TTSEngineError("engine is not initialized; run a request first")
         if self._voices_dir is None:
             raise TTSEngineError("persist_voices requires a configured voices_dir")
-        path = self._voices_dir / VOICES_FILENAME
+        path = self._voices_dir / voices_filename_for_mode(self._mode)
         # Atomic (temp + os.replace, same pattern as settings.py): the SDK's
         # save_voices writes the live file directly, so a crash/quit mid-write
         # would truncate voices.json — and _read_voices_json then degrades to
@@ -845,7 +1077,9 @@ class TTSEngine:
         top_k: int | None = None,
         silence_p: float | None = None,
         speed: float | None = None,
+        phoneme_dict: Mapping[str, str] | None = None,
     ) -> np.ndarray:
+        effective_phonemes = self._effective_phoneme_dict(phoneme_dict)
         kwargs: dict[str, Any] = {
             "voice": voice,
             "ref_audio": ref_audio,
@@ -855,10 +1089,18 @@ class TTSEngine:
         }
         if silence_p is not None:
             kwargs["silence_p"] = silence_p
-        wav = self._run(
-            "infer",
-            lambda tts: tts.infer(text, **kwargs),
-        )
+        if effective_phonemes and self._mode != "v3nano":
+            kwargs["phoneme_dict"] = effective_phonemes
+
+        def _call(tts: Any) -> np.ndarray:
+            with _nano_phoneme_dict_scope(self._mode, effective_phonemes):
+                raw = tts.infer(text, **kwargs)
+            src_rate = int(getattr(tts, "sample_rate", APP_SAMPLE_RATE))
+            if self._mode == "v3nano" and src_rate != APP_SAMPLE_RATE:
+                return _resample_waveform(raw, src_rate, APP_SAMPLE_RATE)
+            return raw
+
+        wav = self._run("infer", _call)
         if speed is not None and abs(speed - 1.0) >= 1e-3:
             from vienetts_app.core.audio import time_stretch_audio
 
@@ -872,18 +1114,33 @@ class TTSEngine:
         temperature: float | None = None,
         *,
         export: bool = False,
+        phoneme_dict: Mapping[str, str] | None = None,
     ) -> Iterator[np.ndarray]:
         """Stream ``text``; ``export`` marks a job with no live listener.
 
         An export stream asks the SDK for ``export_chunk_frames``-frame codec
         chunks when that knob is set (perf track 7.2). Live streams always
-        keep the SDK's own low-latency chunking.
+        keep the SDK's own low-latency chunking. For ``v3nano`` (24 kHz
+        native), output chunks are resampled to 48 kHz so downstream playback
+        and artifact writing always see one sample rate.
         """
         tts = self._ensure()
         chunk_frames = self._export_chunk_frames if export else None
+        effective_phonemes = self._effective_phoneme_dict(phoneme_dict)
+        stream_kwargs: dict[str, Any] = {"voice": voice, "temperature": temperature}
+        if effective_phonemes and self._mode != "v3nano":
+            stream_kwargs["phoneme_dict"] = effective_phonemes
+        src_rate = int(getattr(tts, "sample_rate", APP_SAMPLE_RATE))
         try:
-            with _sdk_stream_chunk_frames(tts, chunk_frames):
-                yield from tts.infer_stream(text, voice=voice, temperature=temperature)
+            with (
+                _sdk_stream_chunk_frames(tts, chunk_frames),
+                _nano_phoneme_dict_scope(self._mode, effective_phonemes),
+            ):
+                stream = tts.infer_stream(text, **stream_kwargs)
+                if self._mode == "v3nano" and src_rate != APP_SAMPLE_RATE:
+                    yield from _resample_stream(stream, src_rate, APP_SAMPLE_RATE)
+                else:
+                    yield from stream
         except Exception as exc:
             raise TTSEngineError(f"infer_stream failed: {exc}") from exc
 
@@ -892,6 +1149,8 @@ class TTSEngine:
         texts: Sequence[str],
         voice: str | None = None,
         temperature: float | None = None,
+        *,
+        phoneme_dict: Mapping[str, str] | None = None,
     ) -> Iterator[tuple[int, np.ndarray]]:
         """``(segment index, audio)`` for an export job's segments, in order.
 
@@ -905,12 +1164,21 @@ class TTSEngine:
         size = self._export_batch_size
         if size is None or str(getattr(tts, "backend", "")) != "pytorch":
             for index, text in enumerate(texts):
-                for chunk in self.infer_stream(text, voice, temperature, export=True):
+                for chunk in self.infer_stream(
+                    text,
+                    voice,
+                    temperature,
+                    export=True,
+                    phoneme_dict=phoneme_dict,
+                ):
                     yield index, chunk
             return
+        effective_phonemes = self._effective_phoneme_dict(phoneme_dict)
         kwargs: dict[str, Any] = {"voice": voice}
         if temperature is not None:
             kwargs["temperature"] = temperature
+        if effective_phonemes:
+            kwargs["phoneme_dict"] = effective_phonemes
         segments = list(texts)
         for start in range(0, len(segments), size):
             group = segments[start : start + size]
@@ -927,6 +1195,8 @@ class TTSEngine:
         voice: str | None = None,
         temperature: float | None = None,
         max_chars: int | None = None,
+        *,
+        phoneme_dict: Mapping[str, str] | None = None,
     ) -> Iterator[np.ndarray]:
         """Stream ``text`` as ONE continuous chunk stream, synthesized per
         :func:`split_text_for_streaming` segment (FR-4.6d).
@@ -936,22 +1206,24 @@ class TTSEngine:
         so the largest single SDK workload is bounded by the segment cap
         instead of document length — keeping ONNX Runtime's arena plateau in
         check for long documents (bead VieNeuTTSApp-u5c, §18 budget < 2 GB).
-
-        Short texts (a single segment) behave byte-identically to
-        :meth:`infer_stream`; error wrapping and lazy init match too. The
-        audio concatenation is seamless: the SDK's own internal chunk joins
-        are raw sample concatenation with no injected silence, so app-level
-        segment boundaries add no clicks either.
         """
-        tts = self._ensure()
+        self._ensure()
         limit = DEFAULT_MAX_CHARS if max_chars is None else max_chars
-        try:
-            for segment in split_text_for_streaming(text, max_chars=limit):
-                yield from tts.infer_stream(segment, voice=voice, temperature=temperature)
-        except Exception as exc:
-            raise TTSEngineError(f"infer_stream failed: {exc}") from exc
+        for segment in split_text_for_streaming(text, max_chars=limit):
+            yield from self.infer_stream(
+                segment,
+                voice=voice,
+                temperature=temperature,
+                phoneme_dict=phoneme_dict,
+            )
 
-    def infer_batch(self, texts: Sequence[str], voice: str | None = None) -> list[np.ndarray]:
+    def infer_batch(
+        self,
+        texts: Sequence[str],
+        voice: str | None = None,
+        *,
+        phoneme_dict: Mapping[str, str] | None = None,
+    ) -> list[np.ndarray]:
         """Synthesize each text via the bounded chunked streaming path.
 
         The old delegation to ``tts.infer_batch`` handed the SDK the whole
@@ -963,13 +1235,22 @@ class TTSEngine:
         contract, but the SDK-side workload stays bounded by the segment cap.
         """
         tts = self._ensure()
+        effective_phonemes = self._effective_phoneme_dict(phoneme_dict)
+        stream_kwargs: dict[str, Any] = {"voice": voice}
+        if effective_phonemes and self._mode != "v3nano":
+            stream_kwargs["phoneme_dict"] = effective_phonemes
+        src_rate = int(getattr(tts, "sample_rate", APP_SAMPLE_RATE))
         out: list[np.ndarray] = []
         try:
             for text in list(texts):
                 parts: list[np.ndarray] = []
                 for segment in split_text_for_streaming(text) or [text]:
-                    for chunk in tts.infer_stream(segment, voice=voice):
-                        parts.append(np.ascontiguousarray(chunk, dtype=np.float32))
+                    with _nano_phoneme_dict_scope(self._mode, effective_phonemes):
+                        stream = tts.infer_stream(segment, **stream_kwargs)
+                        if self._mode == "v3nano" and src_rate != APP_SAMPLE_RATE:
+                            stream = _resample_stream(stream, src_rate, APP_SAMPLE_RATE)
+                        for chunk in stream:
+                            parts.append(np.ascontiguousarray(chunk, dtype=np.float32))
                 out.append(np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32))
         except TTSEngineError:
             raise
@@ -999,16 +1280,41 @@ class TTSEngine:
     def denoise(
         self, clip: str | Path, out_path: str | Path | None = None, max_seconds: float | None = None
     ) -> tuple[np.ndarray, int]:
-        return self._run(
-            "denoise",
-            lambda tts: tts.denoise(
-                str(clip),
-                out_path=None if out_path is None else str(out_path),
-                max_seconds=max_seconds,
-            ),
-        )
+        def _call(tts: Any) -> tuple[np.ndarray, int]:
+            denoise_fn = getattr(tts, "denoise", None)
+            if callable(denoise_fn):
+                return denoise_fn(
+                    str(clip),
+                    out_path=None if out_path is None else str(out_path),
+                    max_seconds=max_seconds,
+                )
+            # V3NanoVieNeuTTS exposes its denoiser on the inner ONNX engine.
+            inner = getattr(tts, "engine", None)
+            getter = getattr(inner, "_get_denoiser", None)
+            denoiser = getter() if callable(getter) else getattr(inner, "denoiser", None)
+            if denoiser is None:
+                raise RuntimeError("Denoiser is unavailable on this backend.")
+            import soundfile as sf
+
+            wav, sr = sf.read(str(clip), dtype="float32", always_2d=False)
+            if getattr(wav, "ndim", 1) > 1:
+                wav = wav.mean(axis=1)
+            wav = np.asarray(wav, dtype=np.float32)
+            if max_seconds and len(wav) > int(max_seconds * sr):
+                wav = wav[: int(max_seconds * sr)]
+            clean = np.asarray(denoiser.denoise(wav, sr), dtype=np.float32)
+            if out_path is not None:
+                sf.write(str(out_path), clean, 44100)
+            return clean, 44100
+
+        return self._run("denoise", _call)
 
     def save(self, audio: np.ndarray, path: str | Path) -> None:
+        if self._mode == "v3nano":
+            from vienetts_app.core.audio import write_wav_file
+
+            self._run("save", lambda _tts: write_wav_file(path, audio, APP_SAMPLE_RATE))
+            return
         self._run("save", lambda tts: tts.save(audio, str(path)))
 
 
@@ -1070,7 +1376,7 @@ class EngineProvider(Protocol):
 
 
 class VieNeuProvider:
-    """VieNeu-TTS (in-process ONNX/CUDA) behind the provider seam.
+    """VieNeu-TTS (in-process ONNX/CUDA, Turbo or Nano) behind the provider seam.
 
     VieNeu streams SDK chunks directly and cannot be stopped mid-call, so
     ``cancel`` is a no-op: the worker's own per-job cancel event is checked at
@@ -1079,8 +1385,17 @@ class VieNeuProvider:
 
     profile: EngineId = VIENEU
 
-    def __init__(self, engine: TTSEngine | Any) -> None:
+    def __init__(self, engine: TTSEngine | Any, *, profile: EngineId | None = None) -> None:
         self._engine = engine
+        if profile is not None:
+            self.profile = profile
+
+    @staticmethod
+    def _context_phonemes(context: SynthesisContext | None) -> dict[str, str] | None:
+        if context is None:
+            return None
+        pairs = context.generation.phoneme_dict
+        return dict(pairs) if pairs else None
 
     @property
     def is_initialized(self) -> bool:
@@ -1112,6 +1427,12 @@ class VieNeuProvider:
         temperature: float | None = None,
         job_id: str = "",
     ) -> Iterator[np.ndarray]:
+        phonemes = self._context_phonemes(context)
+        if phonemes:
+            yield from self._engine.infer_stream(
+                text, voice=voice, temperature=temperature, phoneme_dict=phonemes
+            )
+            return
         yield from self._engine.infer_stream(text, voice=voice, temperature=temperature)
 
     def infer_stream_export(
@@ -1128,6 +1449,16 @@ class VieNeuProvider:
         The worker calls this only for export jobs, so the engine may use
         export-sized codec chunks (``TTSEngine(export_chunk_frames=...)``).
         """
+        phonemes = self._context_phonemes(context)
+        if phonemes:
+            yield from self._engine.infer_stream(
+                text,
+                voice=voice,
+                temperature=temperature,
+                export=True,
+                phoneme_dict=phonemes,
+            )
+            return
         yield from self._engine.infer_stream(
             text, voice=voice, temperature=temperature, export=True
         )
@@ -1147,12 +1478,20 @@ class VieNeuProvider:
         decides whether to batch (PyTorch + ``export_batch_size``); engines
         without the seam stream each segment on its export stream.
         """
+        phonemes = self._context_phonemes(context)
         batched = getattr(self._engine, "infer_export_segments", None)
         if callable(batched):
-            yield from batched(texts, voice=voice, temperature=temperature)
+            if phonemes:
+                yield from batched(
+                    texts, voice=voice, temperature=temperature, phoneme_dict=phonemes
+                )
+            else:
+                yield from batched(texts, voice=voice, temperature=temperature)
             return
         for index, text in enumerate(texts):
-            for chunk in self.infer_stream_export(text, voice=voice, temperature=temperature):
+            for chunk in self.infer_stream_export(
+                text, context=context, voice=voice, temperature=temperature
+            ):
                 yield index, chunk
 
     def cancel(self, job_id: str) -> bool:

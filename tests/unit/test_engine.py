@@ -1978,3 +1978,209 @@ class TestSdkPatchLockAndVoiceIsolation:
             engine2.initialize()
         assert engine2.is_initialized is False
         assert FakeVieneu.instances[-1].closed is True
+
+
+class TestVieneu386Adoption:
+    """vieneu 3.8.6: 25/11 voices, featured/aliases, pad strip, CUDA seam, Nano, phonemes."""
+
+    def test_real_386_voice_catalogs_featured_and_aliases(self, tmp_path: Path) -> None:
+        from vienetts_app.core.engine import (
+            featured_voice_ranks,
+            resolve_voice_alias,
+            saved_voice_names,
+            voice_aliases,
+        )
+
+        turbo = preset_voices(mode="v3turbo")
+        assert len(turbo) == 25
+        ranks = featured_voice_ranks(mode="v3turbo")
+        assert len(ranks) == 10
+        # Featured editors' picks lead the catalog in ascending rank order.
+        top_names = [entry["name"] for entry in turbo[:10]]
+        assert top_names == [name for name, _ in sorted(ranks.items(), key=lambda kv: kv[1])]
+
+        aliases = voice_aliases(mode="v3turbo")
+        assert aliases["Minh Quân"] == "Hải Đăng"
+        assert resolve_voice_alias("Minh Quân Pro") == "Hải Đăng"
+        assert resolve_voice_alias("Anh Khôi") == "Thiện Minh"
+        assert resolve_voice_alias("Mạnh Dũng") == "Quốc Tuấn"
+        assert resolve_voice_alias("Adam") == "Adam"
+
+        # Persisted file holding a renamed preset alias must NOT appear as a clone.
+        voices_dir = tmp_path / "voices"
+        voices_dir.mkdir()
+        write_asset(
+            voices_dir / "voices.json",
+            {
+                "Minh Quân": {"speaker_emb": [0.1]},
+                "CustomClone": {"speaker_emb": [0.2]},
+            },
+        )
+        assert saved_voice_names(voices_dir, mode="v3turbo") == ["CustomClone"]
+
+        # Nano catalog has 11 presets and reads its own voices_nano.json file.
+        nano = preset_voices(mode="v3nano")
+        assert len(nano) == 11
+        write_asset(
+            voices_dir / "voices_nano.json",
+            {"Minh Quân": {"speaker_emb": [0.1]}, "NanoClone": {"speaker_emb": [0.3]}},
+        )
+        assert saved_voice_names(voices_dir, mode="v3nano") == ["NanoClone"]
+
+    def test_merge_strips_legacy_encoder_pad_frame_and_skips_aliases(self, tmp_path: Path) -> None:
+        from vieneu_utils.core_utils import ENCODER_PAD_CODE
+
+        voices_dir = tmp_path / "voices"
+        voices_dir.mkdir()
+        write_asset(
+            voices_dir / "voices.json",
+            {
+                "OldClone": {
+                    "speaker_emb": [0.1, 0.2],
+                    "codes": [[10, 20], [30, 40], [ENCODER_PAD_CODE, 0]],
+                },
+                "Minh Quân": {"speaker_emb": [0.9], "codes": [[1, 2]]},
+            },
+        )
+
+        class AliasedFake(FakeVieneu):
+            def __init__(self, **kw: Any) -> None:
+                super().__init__(**kw)
+                self._preset_voices["Hải Đăng"] = {"description": "preset"}
+                self._voice_aliases = {"Minh Quân": "Hải Đăng"}
+
+        engine = TTSEngine(factory=AliasedFake, voices_dir=voices_dir)
+        engine.initialize()
+        tts = FakeVieneu.instances[-1]
+        assert "Minh Quân" not in tts._preset_voices
+        restored = tts._preset_voices["OldClone"]["codes"]
+        assert restored.shape == (2, 2)
+        assert restored.tolist() == [[10, 20], [30, 40]]
+
+    def test_cuda_stream_chunk_frames_skips_fused_pytorch_scheduler(self) -> None:
+        from vienetts_app.core.engine import _sdk_stream_chunk_frames
+
+        seen_kwargs: list[dict[str, Any]] = []
+
+        class Inner:
+            def infer_stream(self, **kw: Any) -> None:
+                seen_kwargs.append(kw)
+
+        class FusedCudaTts:
+            backend = "pytorch"
+            engine = Inner()
+
+            def _fused_available(self) -> bool:
+                return True
+
+        tts = FusedCudaTts()
+        with _sdk_stream_chunk_frames(tts, 50):
+            tts.engine.infer_stream(phonemes="x")
+        assert seen_kwargs == [{"phonemes": "x"}]
+
+        # Non-fused PyTorch / ONNX still receives the export chunk_frames cap.
+        class UnfusedTts:
+            backend = "onnx"
+            engine = Inner()
+
+        tts_onnx = UnfusedTts()
+        with _sdk_stream_chunk_frames(tts_onnx, 50):
+            tts_onnx.engine.infer_stream(phonemes="y")
+        assert seen_kwargs[-1] == {"phonemes": "y", "chunk_frames": 50}
+
+    def test_v3nano_mode_resamples_24k_to_48k_and_isolates_clones(self, tmp_path: Path) -> None:
+        from vienetts_app.core.engine_profiles import VIENEU_NANO
+        from vienetts_app.core.synthesis_context import GenerationSettings, context_for
+
+        captured_init: list[dict[str, Any]] = []
+
+        class FakeNanoTts:
+            sample_rate = 24_000
+            backend = "onnx"
+
+            def __init__(self, **kw: Any) -> None:
+                captured_init.append(kw)
+                self._preset_voices: dict[str, Any] = {"Minh Quân": {"description": "nano"}}
+                self.saved_paths: list[str] = []
+
+            def infer(self, text: str, **kw: Any) -> np.ndarray:
+                return np.linspace(-0.5, 0.5, 240, dtype=np.float32)
+
+            def infer_stream(self, text: str, **kw: Any) -> Any:
+                yield np.full(120, 0.25, dtype=np.float32)
+                yield np.full(120, 0.25, dtype=np.float32)
+
+            def save_voices(self, path: str) -> None:
+                self.saved_paths.append(path)
+                Path(path).write_text(json.dumps({"presets": {}}), encoding="utf-8")
+
+            def close(self) -> None:
+                pass
+
+        voices_dir = tmp_path / "voices"
+        voices_dir.mkdir()
+        write_asset(
+            voices_dir / "voices_nano.json",
+            {
+                "NanoVoice": {
+                    "speaker_emb": [0.1, 0.2],
+                    "style": [[0.5, -0.5]],
+                }
+            },
+        )
+        engine = TTSEngine(
+            mode="v3nano",
+            factory=FakeNanoTts,
+            voices_dir=voices_dir,
+            threads=4,
+            model_repo="owner/should-not-pass-turbo-repo",
+        )
+        wav = engine.infer("Xin chào")
+        assert captured_init == [{"mode": "v3nano", "threads": 4}]
+        assert engine.sample_rate == 48_000
+        # 240 samples @ 24 kHz resampled 2× → ~479 samples @ 48 kHz.
+        assert 475 <= wav.size <= 482
+        assert "NanoVoice" in engine._tts._preset_voices
+        assert engine._tts._preset_voices["NanoVoice"]["style"].dtype == np.float32
+
+        persisted = engine.persist_voices()
+        assert persisted.name == "voices_nano.json"
+
+        provider = VieNeuProvider(engine, profile=VIENEU_NANO)
+        providers = EngineProviders(by_profile={VIENEU_NANO: provider}, default=provider)
+        ctx = context_for(
+            VIENEU_NANO,
+            voice_id="Minh Quân",
+            generation=GenerationSettings(speed=1.0),
+        )
+        chunks = list(providers.provider_for(ctx).infer_stream("Xin chào", context=ctx))
+        total_samples = sum(c.size for c in chunks)
+        assert 475 <= total_samples <= 482
+
+    def test_phoneme_dict_forwarding_turbo_and_provider(self) -> None:
+        from vienetts_app.core.synthesis_context import GenerationSettings, context_for
+
+        calls: list[dict[str, Any]] = []
+
+        class PhonemeFake(FakeVieneu):
+            def infer(self, text: str, **kw: Any) -> np.ndarray:
+                calls.append({"op": "infer", "kw": dict(kw)})
+                return np.zeros(480, dtype=np.float32)
+
+            def infer_stream(self, text: str, **kw: Any) -> Any:
+                calls.append({"op": "stream", "kw": dict(kw)})
+                yield np.zeros(480, dtype=np.float32)
+
+        engine = TTSEngine(factory=PhonemeFake, phoneme_dict={"NVIDIA": "ɛn vˈiː dˈiː ə"})
+        engine.infer("NVIDIA")
+        assert calls[-1]["kw"]["phoneme_dict"] == {"NVIDIA": "ɛn vˈiː dˈiː ə"}
+
+        # Context-level phoneme_dict overrides engine default on VieNeuProvider.
+        provider = VieNeuProvider(engine)
+        ctx = context_for(
+            VIENEU,
+            voice_id="Hải Đăng",
+            generation=GenerationSettings(phoneme_dict={"API": "eɪ piː aɪ"}),
+        )
+        list(provider.infer_stream("API", context=ctx, voice="Hải Đăng"))
+        assert calls[-1]["kw"]["phoneme_dict"] == {"API": "eɪ piː aɪ"}

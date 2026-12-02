@@ -173,6 +173,8 @@ Pane {
 
     readonly property bool qwenProfileActive: controller
         ? controller.engineProfileIsQwen : false
+    readonly property bool nanoProfileActive: controller
+        ? controller.engineProfileIsNano : false
     property bool qwenSetupAutoPending: false
     readonly property bool qwenSetupNeeded: root.qwenProfileActive
         && controller && !controller.profileReady

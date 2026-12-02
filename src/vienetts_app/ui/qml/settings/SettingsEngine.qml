@@ -45,6 +45,8 @@ SettingsSection {
 
     // Guarded page reads (the page binds in after creation).
     readonly property bool qwenProfileActive: section.page ? section.page.qwenProfileActive : false
+    readonly property bool nanoProfileActive: section.page ? section.page.nanoProfileActive : false
+    readonly property bool turboProfileActive: !section.qwenProfileActive && !section.nanoProfileActive
     readonly property bool cudaRuntimeSupported: section.page ? section.page.cudaRuntimeSupported : false
     readonly property bool cudaRuntimeDriverChecked: section.page ? section.page.cudaRuntimeDriverChecked : false
     readonly property bool cudaRuntimeDriverReady: section.page ? section.page.cudaRuntimeDriverReady : false
@@ -65,9 +67,12 @@ SettingsSection {
     readonly property bool managedProfile: EngineState.needsManagedInstall
     readonly property string modelState: section.host && section.host.modelState
         ? String(section.host.modelState) : ""
-    readonly property string readiness: Logic.readinessKey(
-        section.modelState, section.managedProfile, EngineState.readiness)
+    readonly property string readiness: section.nanoProfileActive
+        ? "ready"
+        : Logic.readinessKey(section.modelState, section.managedProfile, EngineState.readiness)
     readonly property string readinessText: {
+        if (section.nanoProfileActive)
+            return qsTr("Sẵn sàng");
         if (section.managedProfile) {
             switch (section.readiness) {
             case "ready":
@@ -125,6 +130,8 @@ SettingsSection {
     readonly property string deviceText: section.deviceCode === "" || section.deviceCode === "checking"
         ? "" : EngineState.deviceName(section.deviceCode)
     readonly property string backendText: {
+        if (section.nanoProfileActive)
+            return "CPU · ONNX Runtime · 24 kHz";
         const parts = [section.deviceText];
         if (section.qwenProfileActive) {
             parts.push(EngineState.variantLabel);
@@ -225,7 +232,7 @@ SettingsSection {
 
             objectName: "detectedEngineLabel"
             Layout.fillWidth: true
-            visible: !section.qwenProfileActive && section.engineNoteReady
+            visible: section.turboProfileActive && section.engineNoteReady
             text: section.engineNoteText
             color: Theme.textMuted
             font.family: Theme.fontFamily
@@ -246,10 +253,11 @@ SettingsSection {
             wrapMode: Text.Wrap
         }
 
-        // VieNeu's compute choice; Qwen picks its device under Nâng cao.
+        // VieNeu Turbo's compute choice; Nano is CPU-only and Qwen picks its
+        // device under Nâng cao.
         SettingRow {
             objectName: "settingsBackendCard"
-            shown: !section.qwenProfileActive
+            shown: section.turboProfileActive
             compact: section.compact
             divider: true
             label: qsTr("Backend suy luận")
@@ -338,7 +346,7 @@ SettingsSection {
 
             toggleObjectName: "precisionDisclosureToggle"
             filter: section.filter
-            shown: !section.qwenProfileActive
+            shown: section.turboProfileActive
             title: qsTr("Độ chính xác mô hình")
             description: qsTr("int8 nhanh và nhẹ; fp32 cho chất lượng cao nhất")
             valueText: section.host ? String(section.host.precision) : ""
@@ -371,7 +379,7 @@ SettingsSection {
             objectName: "cudaRuntimeCard"
             toggleObjectName: "cudaRuntimeToggle"
             filter: section.filter
-            shown: !section.qwenProfileActive
+            shown: section.turboProfileActive
             title: qsTr("Runtime CUDA được quản lý")
             description: section.cudaRuntimeSupported
                 && section.cudaRuntimeDriverChecked && !section.cudaRuntimeDriverReady
@@ -602,7 +610,7 @@ SettingsSection {
             objectName: "cudaRuntimeDiagnostics"
             toggleObjectName: "cudaRuntimeDetailsToggle"
             filter: section.filter
-            shown: !section.qwenProfileActive && section.cudaRuntimeSupported
+            shown: section.turboProfileActive && section.cudaRuntimeSupported
             title: qsTr("Chẩn đoán")
             description: qsTr("Hướng dẫn driver NVIDIA và quét runtime CUDA cục bộ")
             keywords: "CUDA driver nvidia-smi diagnostics"

@@ -10046,8 +10046,8 @@ class TestCloningStudioTabSmoke:
         lib = results["voices_lib"]
         assert lib["library_visible"] is True
         assert lib["clone_hidden"] is True
-        # All 20 presets, grouped by region in catalog order.
-        assert sum(lib["catalog_sizes"].values()) == 20
+        # All 25 presets (vieneu 3.8.6), grouped by region with featured picks first.
+        assert sum(lib["catalog_sizes"].values()) == 25
         assert lib["group_order"] == ["Bắc", "Trung", "Nam"]
         assert lib["group_titles"] == ["Miền Bắc", "Miền Trung", "Miền Nam"]
         assert {k: len(v) for k, v in lib["groups"].items()} == lib["catalog_sizes"]
@@ -10055,24 +10055,24 @@ class TestCloningStudioTabSmoke:
         assert lib["row_name"] == "Mai Anh"
         assert lib["row_persona"] == "Nữ · Miền Bắc · Tin tức"
         # Style chips are the catalog's own styles ("" = all).
-        assert lib["style_keys"] == ["", "tin tức", "tự nhiên", "kể chuyện", "đọc truyện"]
+        assert lib["style_keys"] == ["", "tự nhiên", "kể chuyện", "tin tức", "đọc truyện"]
         # Filters narrow the presets; empty groups drop out.
         assert lib["female"] == {
-            "Bắc": ["Trúc Ly", "Ngọc Linh", "Đoan Trang", "Mai Anh", "Quỳnh Anh", "Ngọc Huyền"],
+            "Bắc": ["Trúc Ly", "Mai Anh", "Ngọc Huyền", "Ngọc Linh", "Đoan Trang", "Quỳnh Anh"],
             "Trung": ["Ngọc Trân"],
-            "Nam": ["Thục Đoan", "Thùy Dung", "Mỹ Duyên", "Kim Thanh"],
+            "Nam": ["Thùy Dung", "Thục Đoan", "Mỹ Duyên", "Kim Thanh"],
         }
         assert lib["female_genders"] == ["Nữ"]
         assert lib["female_clones"] == ["my_clone"]  # clones carry no persona
         assert lib["female_news"] == {"Bắc": ["Mai Anh"], "Nam": ["Thùy Dung"]}
-        assert lib["reset_total"] == 20
-        # Search narrows by name, with or without diacritics.
-        expected_search = {"Bắc": ["Ngọc Linh", "Ngọc Huyền"], "Trung": ["Ngọc Trân"]}
+        assert lib["reset_total"] == 25
+        # Search narrows by name, with or without diacritics (featured first).
+        expected_search = {"Bắc": ["Ngọc Huyền", "Ngọc Linh"], "Trung": ["Ngọc Trân"]}
         assert lib["search_accented"] == expected_search
         assert lib["search_plain"] == expected_search
         assert lib["search_clones"] is None  # no clone matches: section hidden
         assert lib["no_results_visible"] is True
-        assert lib["cleared"] == ["", 20]
+        assert lib["cleared"] == ["", 25]
         assert lib["no_results_hidden"] is True
         # Task 6.3: focused typing debounces via voicesSearchDebounce (150 ms)
         # while clearing ("") updates searchText immediately.
@@ -10113,7 +10113,7 @@ class TestCloningStudioTabSmoke:
         pick = lib["pick"]
         assert pick["view"] == ["voices", "library"]
         assert pick["banner"] is True
-        assert pick["rows"] == 21  # 20 presets + my_clone
+        assert pick["rows"] == 26  # 25 presets + my_clone
         assert pick["use_buttons"] == pick["rows"]
         assert pick["set_default_buttons"] == 0  # pick mode: one action per row
         assert pick["create_voice_before"] != "Mai Anh"
@@ -10121,7 +10121,7 @@ class TestCloningStudioTabSmoke:
         assert pick["default_untouched"] == "my_clone"
         assert pick["plain_use_buttons"] == 0
         assert pick["plain_banner"] is False
-        assert pick["plain_set_default_buttons"] == 21
+        assert pick["plain_set_default_buttons"] == 26
         assert pick["current_checked"] is True
         assert pick["after_cancel"] == ["create", "Mai Anh"]
         assert pick["cancel_cleared"] is True

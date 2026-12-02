@@ -1756,11 +1756,11 @@ class TestQwenProfilesE2E:
         assert result["model_storage"] == str(data_dir / "qwen" / "models")
 
         # ── profile switch through the shared control ────────────────────
-        assert len(result["combo_labels"]) == 3  # VieNeu + both Qwen checkpoints
+        assert len(result["combo_labels"]) == 4  # VieNeu Turbo + Nano + both Qwen checkpoints
         assert result["combo_index_before"] == 0
         assert result["switch_custom"] is True
         assert result["profile"] == "qwen_custom_0_6b"
-        assert result["combo_index_after"] == 1
+        assert result["combo_index_after"] == 2
         assert result["readiness_text"] == "Sẵn sàng"
         # Pinned CPU probe + the armed official variant (Task 5.2 readout).
         assert result["device_label"] == ("Thiết bị: CPU · Trọng lượng đầy đủ (PyTorch)")

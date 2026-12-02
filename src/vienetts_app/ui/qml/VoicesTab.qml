@@ -232,6 +232,7 @@ Item {
             "style": style,
             "persona": persona,
             "cloned": cloned,
+            "featured": Boolean(voice.featured),
             "search": normalize(name + " " + voice.id + " " + persona)
         };
     }
@@ -328,15 +329,47 @@ Item {
                 Layout.fillWidth: true
                 spacing: 2
 
-                Label {
-                    objectName: "voicesRowName"
+                RowLayout {
                     Layout.fillWidth: true
-                    text: voiceRow.modelData.name
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeBase
-                    font.weight: Theme.fontWeightHeading
-                    elide: Text.ElideRight
+                    spacing: Theme.spacingXs
+
+                    Label {
+                        objectName: "voicesRowName"
+                        Layout.fillWidth: !featuredBadge.visible
+                        text: voiceRow.modelData.name
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeBase
+                        font.weight: Theme.fontWeightHeading
+                        elide: Text.ElideRight
+                    }
+
+                    Rectangle {
+                        id: featuredBadge
+
+                        objectName: "voicesRowFeaturedBadge"
+                        visible: Boolean(voiceRow.modelData.featured)
+                        implicitWidth: featuredBadgeLabel.implicitWidth + 10
+                        implicitHeight: 18
+                        radius: Theme.radiusPill
+                        color: Theme.accentSubtle
+
+                        Label {
+                            id: featuredBadgeLabel
+
+                            anchors.centerIn: parent
+                            text: qsTr("★ Nổi bật")
+                            color: Theme.accent
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeXs
+                            font.weight: Theme.fontWeightMedium
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: featuredBadge.visible
+                        visible: featuredBadge.visible
+                    }
                 }
 
                 Label {

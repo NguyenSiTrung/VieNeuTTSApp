@@ -4,730 +4,740 @@
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../controller.py" line="2550"/>
+        <location filename="../controller.py" line="2619"/>
         <source>Không mở được thư mục mô hình: {}</source>
         <translation>Could not open the model folder: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3263"/>
+        <location filename="../controller.py" line="3332"/>
         <source>Runtime Qwen</source>
         <translation>Qwen runtime</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3264"/>
+        <location filename="../controller.py" line="3333"/>
         <source>Mô hình Qwen</source>
         <translation>Qwen model</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3303"/>
+        <location filename="../controller.py" line="3372"/>
         <source>Hãy chọn một hồ sơ Qwen trước khi kiểm tra tệp.</source>
         <translation>Select a Qwen profile before verifying files.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3306"/>
+        <location filename="../controller.py" line="3375"/>
         <source>Đang cài đặt Qwen — vui lòng đợi rồi kiểm tra lại.</source>
         <translation>Qwen is installing — wait, then verify again.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3311"/>
+        <location filename="../controller.py" line="3380"/>
         <source>Không kiểm tra được tệp Qwen: {}</source>
         <translation>Could not verify Qwen files: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3335"/>
+        <location filename="../controller.py" line="3404"/>
         <source>Mọi tệp Qwen đều khớp với bản đã ghim.</source>
         <translation>All Qwen files match their pinned versions.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3337"/>
+        <location filename="../controller.py" line="3406"/>
         <source>Phát hiện tệp thiếu hoặc hỏng — {}</source>
         <translation>Missing or corrupt files found — {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3492"/>
+        <location filename="../controller.py" line="3561"/>
         <source>Tự động (khuyến nghị)</source>
         <translation>Auto (recommended)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3526"/>
-        <location filename="../controller.py" line="3528"/>
+        <location filename="../controller.py" line="3595"/>
+        <location filename="../controller.py" line="3597"/>
         <source>Nền tảng này không có runtime Qwen cho thiết bị đã chọn.</source>
         <translation>This platform has no Qwen runtime for the selected device.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3535"/>
+        <location filename="../controller.py" line="3604"/>
         <source>Không phát hiện GPU NVIDIA trên máy này.</source>
         <translation>No NVIDIA GPU was detected on this machine.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3537"/>
+        <location filename="../controller.py" line="3606"/>
         <source>MPS chỉ có trên Apple Silicon.</source>
         <translation>MPS is available only on Apple Silicon.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3539"/>
+        <location filename="../controller.py" line="3608"/>
         <source>Metal chỉ có trên Apple Silicon.</source>
         <translation>Metal is only available on Apple Silicon.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3559"/>
+        <location filename="../controller.py" line="3628"/>
         <source>Chạy Qwen trên CPU sẽ rất chậm (chậm hơn nhiều lần so với GPU). Hãy cài runtime CPU nếu máy không có GPU, và dùng văn bản ngắn để thử trước.</source>
         <translation>Running Qwen on CPU is very slow (many times slower than on a GPU). Install the CPU runtime if this machine has no GPU, and try short text first.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3578"/>
+        <location filename="../controller.py" line="3647"/>
         <source>Thiết bị Qwen không hợp lệ: {}</source>
         <translation>Invalid Qwen device: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3585"/>
+        <location filename="../controller.py" line="3654"/>
         <source>Đang cài đặt Qwen — vui lòng đợi.</source>
         <translation>A Qwen install is in progress — please wait.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3593"/>
+        <location filename="../controller.py" line="3662"/>
         <source>Không thể đổi thiết bị Qwen khi đang xử lý: {}</source>
         <translation>Cannot change the Qwen device while busy: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3679"/>
+        <location filename="../controller.py" line="3748"/>
         <source>Trọng lượng đầy đủ (PyTorch)</source>
         <translation>Full weights (PyTorch)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3713"/>
+        <location filename="../controller.py" line="3782"/>
         <source>Định dạng mô hình Qwen không hợp lệ: {}</source>
         <translation>Invalid Qwen model format: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3719"/>
+        <location filename="../controller.py" line="3788"/>
         <source>Trọng lượng đầy đủ không có lượng tử hóa — chọn định dạng GGUF.</source>
         <translation>Full weights have no quantization — choose the GGUF format.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3732"/>
+        <location filename="../controller.py" line="3801"/>
         <source>Lượng tử hóa GGUF không hợp lệ: {}</source>
         <translation>Invalid GGUF quantization: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="3746"/>
+        <location filename="../controller.py" line="3815"/>
         <source>Không thể đổi biến thể khi đang xử lý: {}</source>
         <translation>Cannot change variant while busy: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4149"/>
-        <location filename="../controller.py" line="4235"/>
-        <location filename="../controller.py" line="4282"/>
+        <location filename="../controller.py" line="4218"/>
+        <location filename="../controller.py" line="4304"/>
+        <location filename="../controller.py" line="4351"/>
         <source>Nền tảng này không có runtime Qwen được hỗ trợ.</source>
         <translation>This platform has no supported Qwen runtime.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4276"/>
+        <location filename="../controller.py" line="4345"/>
         <source>Chọn thư mục chứa các tệp wheel của runtime Qwen.</source>
         <translation>Choose the folder holding the Qwen runtime wheel files.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4451"/>
+        <location filename="../controller.py" line="4520"/>
         <source>Chọn thư mục chứa mô hình Qwen ngoại tuyến.</source>
         <translation>Choose the folder holding the offline Qwen model.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4581"/>
+        <location filename="../controller.py" line="4650"/>
         <source>Hồ sơ Qwen không hợp lệ: {}</source>
         <translation>Invalid Qwen profile: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4589"/>
+        <location filename="../controller.py" line="4658"/>
         <source>Không mở được thư mục runtime Qwen: {}</source>
         <translation>Could not open the Qwen runtime folder: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4597"/>
+        <location filename="../controller.py" line="4666"/>
         <source>Không mở được thư mục mô hình Qwen: {}</source>
         <translation>Could not open the Qwen model folder: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4762"/>
-        <location filename="../controller.py" line="4843"/>
-        <location filename="../controller.py" line="4952"/>
+        <location filename="../controller.py" line="4831"/>
+        <location filename="../controller.py" line="4912"/>
+        <location filename="../controller.py" line="5021"/>
         <source>Yêu cầu không hợp lệ: {}</source>
         <translation>Invalid request: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4815"/>
+        <location filename="../controller.py" line="4884"/>
         <source>Bản văn quá dài ({chars:,} ký tự, giới hạn {limit:,}). Hãy dùng tab Sách nói (EPUB) để tạo văn bản dài theo từng chương.</source>
         <translation>Text is too long ({chars:,} characters, limit {limit:,}). Use the Audiobook (EPUB) tab to synthesize long text chapter by chapter.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4866"/>
-        <location filename="../controller.py" line="4960"/>
+        <location filename="../controller.py" line="4935"/>
+        <location filename="../controller.py" line="5029"/>
         <source>Không thể khởi động bộ tổng hợp giọng nói: {}</source>
         <translation>Could not start speech synthesis: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="4883"/>
-        <location filename="../controller.py" line="4973"/>
-        <location filename="../controller.py" line="8222"/>
-        <location filename="../controller.py" line="8282"/>
+        <location filename="../controller.py" line="4952"/>
+        <location filename="../controller.py" line="5042"/>
+        <location filename="../controller.py" line="8291"/>
+        <location filename="../controller.py" line="8351"/>
         <source>Không thể thêm tác vụ vì ứng dụng đang đóng.</source>
         <translation>Cannot queue a job because the app is shutting down.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5094"/>
-        <location filename="../controller.py" line="8886"/>
+        <location filename="../controller.py" line="5163"/>
+        <location filename="../controller.py" line="8974"/>
         <source>Tệp âm thanh không hợp lệ.</source>
         <translation>The audio file is invalid.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5232"/>
-        <location filename="../controller.py" line="6096"/>
+        <location filename="../controller.py" line="5301"/>
+        <location filename="../controller.py" line="6165"/>
         <source>Chưa có gì để xuất — hãy tổng hợp âm thanh trước.</source>
         <translation>Nothing to export yet — generate audio first.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5235"/>
-        <location filename="../controller.py" line="6460"/>
-        <location filename="../controller.py" line="7321"/>
+        <location filename="../controller.py" line="5304"/>
+        <location filename="../controller.py" line="6529"/>
+        <location filename="../controller.py" line="7390"/>
         <source>Đang xuất một tệp khác — vui lòng đợi.</source>
         <translation>Another export is in progress — please wait.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5267"/>
-        <location filename="../controller.py" line="7358"/>
+        <location filename="../controller.py" line="5336"/>
+        <location filename="../controller.py" line="7427"/>
         <source>Tệp đang được sử dụng bởi ứng dụng khác: {}</source>
         <translation>The file is being used by another application: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5269"/>
-        <location filename="../controller.py" line="5271"/>
-        <location filename="../controller.py" line="5292"/>
-        <location filename="../controller.py" line="5303"/>
-        <location filename="../controller.py" line="7360"/>
-        <location filename="../controller.py" line="7362"/>
-        <location filename="../controller.py" line="7369"/>
-        <location filename="../controller.py" line="7377"/>
+        <location filename="../controller.py" line="5338"/>
+        <location filename="../controller.py" line="5340"/>
+        <location filename="../controller.py" line="5361"/>
+        <location filename="../controller.py" line="5372"/>
+        <location filename="../controller.py" line="7429"/>
+        <location filename="../controller.py" line="7431"/>
+        <location filename="../controller.py" line="7438"/>
+        <location filename="../controller.py" line="7446"/>
         <source>Xuất {} thất bại: {}</source>
         <translation>{} export failed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5425"/>
+        <location filename="../controller.py" line="5494"/>
         <source>Lồng tiếng (tối đa {rate}×)</source>
         <translation>Dubbing (up to {rate}×)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5426"/>
+        <location filename="../controller.py" line="5495"/>
         <source>Bản thoại tự nhiên</source>
         <translation>Natural dialogue</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5459"/>
+        <location filename="../controller.py" line="5528"/>
         <source>Đoạn {a}–{b} / {total}</source>
         <translation>Cues {a}–{b} / {total}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5495"/>
+        <location filename="../controller.py" line="5564"/>
         <source>Giữ nhạc nền ({gain:.0f} dB)</source>
         <translation>Keep background audio ({gain:.0f} dB)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5496"/>
+        <location filename="../controller.py" line="5565"/>
         <source>Thay thế âm gốc</source>
         <translation>Replace original audio</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5641"/>
+        <location filename="../controller.py" line="5710"/>
         <source>cuối</source>
         <translation>end</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5648"/>
+        <location filename="../controller.py" line="5717"/>
         <source>Khuếch đại</source>
         <translation>Gain</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5649"/>
+        <location filename="../controller.py" line="5718"/>
         <source>Khuếch đại {}</source>
         <translation>Gain {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5652"/>
+        <location filename="../controller.py" line="5721"/>
         <source>vào</source>
         <translation>in</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5652"/>
+        <location filename="../controller.py" line="5721"/>
         <source>ra</source>
         <translation>out</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5653"/>
+        <location filename="../controller.py" line="5722"/>
         <source>Mờ dần</source>
         <translation>Fade</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5654"/>
+        <location filename="../controller.py" line="5723"/>
         <source>Mờ {} {} ms</source>
         <translation>Fade {} {} ms</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5657"/>
+        <location filename="../controller.py" line="5726"/>
         <source>Tốc độ</source>
         <translation>Speed</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5658"/>
+        <location filename="../controller.py" line="5727"/>
         <source>Tốc độ {:.2f}×</source>
         <translation>Speed {:.2f}×</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5661"/>
+        <location filename="../controller.py" line="5730"/>
         <source>Chuẩn hóa</source>
         <translation>Normalize</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5662"/>
+        <location filename="../controller.py" line="5731"/>
         <source>Chuẩn hóa đỉnh ({:.0%})</source>
         <translation>Normalize peak ({:.0%})</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5665"/>
+        <location filename="../controller.py" line="5734"/>
         <source>Cắt lặng</source>
         <translation>Trim silence</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5666"/>
+        <location filename="../controller.py" line="5735"/>
         <source>Cắt khoảng lặng ({:.0f} dB)</source>
         <translation>Trim silence ({:.0f} dB)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5669"/>
+        <location filename="../controller.py" line="5738"/>
         <source>Khoảng lặng</source>
         <translation>Gap</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5670"/>
+        <location filename="../controller.py" line="5739"/>
         <source>Khoảng lặng {} ms</source>
         <translation>Gap {} ms</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5681"/>
+        <location filename="../controller.py" line="5750"/>
         <source>Hiệu ứng</source>
         <translation>Effect</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5780"/>
+        <location filename="../controller.py" line="5849"/>
         <source>Trọng lượng đầy đủ ({})</source>
         <translation>Full weights ({})</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6054"/>
+        <location filename="../controller.py" line="6123"/>
         <source>Chưa có dự án studio — hãy mở âm thanh trong Studio trước.</source>
         <translation>No studio project — open audio in Studio first.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6145"/>
-        <location filename="../controller.py" line="6154"/>
+        <location filename="../controller.py" line="6214"/>
+        <location filename="../controller.py" line="6223"/>
         <source>Không mở được trong Studio: {}</source>
         <translation>Could not open in Studio: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6202"/>
+        <location filename="../controller.py" line="6271"/>
         <source>Không tìm thấy chương này trong sách.</source>
         <translation>Chapter not found in this book.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6218"/>
-        <location filename="../controller.py" line="6224"/>
+        <location filename="../controller.py" line="6287"/>
+        <location filename="../controller.py" line="6293"/>
         <source>Không mở được chương trong Studio: {}</source>
         <translation>Could not open the chapter in Studio: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6241"/>
+        <location filename="../controller.py" line="6310"/>
         <source>Chưa có dự án phụ đề để mở trong Studio.</source>
         <translation>No subtitle project to open in Studio.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6279"/>
-        <location filename="../controller.py" line="6285"/>
+        <location filename="../controller.py" line="6348"/>
+        <location filename="../controller.py" line="6354"/>
         <source>Không mở được phụ đề trong Studio: {}</source>
         <translation>Could not open subtitles in Studio: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6345"/>
-        <location filename="../controller.py" line="6351"/>
+        <location filename="../controller.py" line="6414"/>
+        <location filename="../controller.py" line="6420"/>
         <source>Không thể chỉnh tốc độ đoạn: {}</source>
         <translation>Could not adjust clip speed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6370"/>
-        <location filename="../controller.py" line="6453"/>
+        <location filename="../controller.py" line="6439"/>
+        <location filename="../controller.py" line="6522"/>
         <source>Dự án Studio hiện tại không phải phụ đề.</source>
         <translation>The current Studio project is not a subtitle project.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6373"/>
-        <location filename="../controller.py" line="6463"/>
-        <location filename="../controller.py" line="7091"/>
-        <location filename="../controller.py" line="7324"/>
+        <location filename="../controller.py" line="6442"/>
+        <location filename="../controller.py" line="6532"/>
+        <location filename="../controller.py" line="7160"/>
+        <location filename="../controller.py" line="7393"/>
         <source>Đang xử lý studio — vui lòng đợi.</source>
         <translation>Studio is rendering — please wait.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6417"/>
-        <location filename="../controller.py" line="6426"/>
+        <location filename="../controller.py" line="6486"/>
+        <location filename="../controller.py" line="6495"/>
         <source>Lưu phụ đề thất bại: {}</source>
         <translation>Saving subtitles failed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6457"/>
+        <location filename="../controller.py" line="6526"/>
         <source>Chưa có tệp video nguồn hợp lệ để xuất video lồng tiếng.</source>
         <translation>No valid source video file selected for dubbed video export.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="6569"/>
-        <location filename="../controller.py" line="6579"/>
+        <location filename="../controller.py" line="6638"/>
+        <location filename="../controller.py" line="6648"/>
         <source>Xuất video lồng tiếng thất bại: {}</source>
         <translation>Dubbed video export failed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7221"/>
+        <location filename="../controller.py" line="7290"/>
         <source>Dự án hiện tại không có video nguồn để nghe âm gốc.</source>
         <translation>The current project has no source video for original audio preview.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7273"/>
-        <location filename="../controller.py" line="7279"/>
+        <location filename="../controller.py" line="7342"/>
+        <location filename="../controller.py" line="7348"/>
         <source>Nghe âm gốc thất bại: {}</source>
         <translation>Original audio preview failed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9317"/>
+        <location filename="../controller.py" line="9382"/>
+        <source>Không thể lưu từ điển phát âm: {}</source>
+        <translation>Could not save pronunciation dictionary: {}</translation>
+    </message>
+    <message>
+        <location filename="../controller.py" line="9399"/>
+        <source>Cần nhập cả từ gốc và phiên âm IPA.</source>
+        <translation>Enter both the source word and its IPA pronunciation.</translation>
+    </message>
+    <message>
+        <location filename="../controller.py" line="9465"/>
         <source>faster-whisper không có trong bản cài đặt này — hãy chọn whisper.cpp hoặc Tự động.</source>
         <translation>faster-whisper is not included in this installation — choose whisper.cpp or Auto.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9329"/>
+        <location filename="../controller.py" line="9477"/>
         <source>faster-whisper không có trong bản cài đặt này — đang dùng chế độ Tự động.</source>
         <translation>faster-whisper is not included in this installation — using Auto mode.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9613"/>
+        <location filename="../controller.py" line="9761"/>
         <source>Đang kiểm tra kết nối…</source>
         <translation>Testing connection…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9763"/>
+        <location filename="../controller.py" line="9911"/>
         <source>Chưa cài runtime whisper.cpp và chưa tải mô hình Whisper.</source>
         <translation>The whisper.cpp runtime is not installed and no Whisper model is downloaded.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9765"/>
+        <location filename="../controller.py" line="9913"/>
         <source>Chưa cài runtime whisper.cpp.</source>
         <translation>The whisper.cpp runtime is not installed.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9767"/>
+        <location filename="../controller.py" line="9915"/>
         <source>Chưa tải mô hình Whisper.</source>
         <translation>No Whisper model is downloaded.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9769"/>
+        <location filename="../controller.py" line="9917"/>
         <source>Hãy cài trong Cài đặt › Mô hình.</source>
         <translation>Install it from Settings › Models.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9772"/>
+        <location filename="../controller.py" line="9920"/>
         <source>Hãy cài trong Cài đặt › Mô hình, hoặc nhập URL Whisper API để dùng dự phòng đám mây.</source>
         <translation>Install it from Settings › Models, or enter a Whisper API URL to use cloud fallback.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9777"/>
+        <location filename="../controller.py" line="9925"/>
         <source>Hãy cài trong Cài đặt › Mô hình, hoặc bật “Cho phép dự phòng đám mây” và nhập URL Whisper API.</source>
         <translation>Install it from Settings › Models, or turn on “Allow cloud fallback” and enter a Whisper API URL.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9816"/>
+        <location filename="../controller.py" line="9964"/>
         <source>Đang tải mô hình Whisper ({m})…</source>
         <translation>Downloading Whisper model ({m})…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9858"/>
+        <location filename="../controller.py" line="10006"/>
         <source>Đã tải mô hình {name}, nhưng chưa cài được runtime whisper.cpp: {err}</source>
         <translation>Downloaded model {name}, but could not install whisper.cpp runtime: {err}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9861"/>
-        <location filename="../controller.py" line="10495"/>
+        <location filename="../controller.py" line="10009"/>
+        <location filename="../controller.py" line="10643"/>
         <source>Đã tải xong: {name}</source>
         <translation>Downloaded: {name}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9903"/>
+        <location filename="../controller.py" line="10051"/>
         <source>Không có bản runtime whisper.cpp cho thiết bị {device} trên hệ điều hành này.</source>
         <translation>No whisper.cpp runtime is available for device {device} on this operating system.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9912"/>
+        <location filename="../controller.py" line="10060"/>
         <source>Đang tải runtime whisper.cpp…</source>
         <translation>Downloading whisper.cpp runtime…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9937"/>
+        <location filename="../controller.py" line="10085"/>
         <source>Đã cài đặt whisper.cpp: {name}</source>
         <translation>Installed whisper.cpp: {name}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9982"/>
+        <location filename="../controller.py" line="10130"/>
         <source>Runtime whisper.cpp chưa được cài đặt.</source>
         <translation>whisper.cpp runtime is not installed.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10142"/>
+        <location filename="../controller.py" line="10290"/>
         <source>Đang tải {m} &amp; runtime audio.cpp…</source>
         <translation>Downloading {m} &amp; audio.cpp runtime…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10182"/>
+        <location filename="../controller.py" line="10330"/>
         <source>Đã tải mô hình {name}, nhưng chưa cài được runtime audio.cpp: {err}</source>
         <translation>Downloaded model {name}, but the audio.cpp runtime could not be installed: {err}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10185"/>
+        <location filename="../controller.py" line="10333"/>
         <source>Đã sẵn sàng: {name}</source>
         <translation>Ready: {name}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10238"/>
+        <location filename="../controller.py" line="10386"/>
         <source>Không có bản runtime audio.cpp cho thiết bị {device} trên hệ điều hành này.</source>
         <translation>No audio.cpp runtime build is available for {device} on this operating system.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10247"/>
+        <location filename="../controller.py" line="10395"/>
         <source>Đang tải runtime audio.cpp…</source>
         <translation>Downloading audio.cpp runtime…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10272"/>
+        <location filename="../controller.py" line="10420"/>
         <source>Đã cài đặt audio.cpp: {name}</source>
         <translation>Installed audio.cpp: {name}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9967"/>
-        <location filename="../controller.py" line="10302"/>
+        <location filename="../controller.py" line="10115"/>
+        <location filename="../controller.py" line="10450"/>
         <source>Không thể gỡ mô hình nằm ngoài thư mục ứng dụng.</source>
         <translation>Cannot remove a model stored outside the app directory.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10317"/>
+        <location filename="../controller.py" line="10465"/>
         <source>Runtime audio.cpp chưa được cài đặt.</source>
         <translation>The audio.cpp runtime is not installed.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10891"/>
+        <location filename="../controller.py" line="11039"/>
         <source>Không thể đổi {} khi đang xử lý: {}</source>
         <translation>Cannot change {} while busy: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5990"/>
-        <location filename="../controller.py" line="6002"/>
-        <location filename="../controller.py" line="7200"/>
-        <location filename="../controller.py" line="7206"/>
+        <location filename="../controller.py" line="6059"/>
+        <location filename="../controller.py" line="6071"/>
+        <location filename="../controller.py" line="7269"/>
+        <location filename="../controller.py" line="7275"/>
         <source>Nghe thử thất bại: {}</source>
         <translation>Preview failed: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7163"/>
-        <location filename="../controller.py" line="7225"/>
-        <location filename="../controller.py" line="7403"/>
+        <location filename="../controller.py" line="7232"/>
+        <location filename="../controller.py" line="7294"/>
+        <location filename="../controller.py" line="7472"/>
         <source>Không tìm thấy đoạn này trong Studio.</source>
         <translation>Clip not found in Studio.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7406"/>
+        <location filename="../controller.py" line="7475"/>
         <source>Đang tổng hợp — vui lòng đợi.</source>
         <translation>Synthesizing — please wait.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7592"/>
+        <location filename="../controller.py" line="7661"/>
         <source>Chưa có gì để phát — hãy tổng hợp âm thanh trước.</source>
         <translation>Nothing to play yet — generate audio first.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7125"/>
-        <location filename="../controller.py" line="7142"/>
-        <location filename="../controller.py" line="7167"/>
-        <location filename="../controller.py" line="7232"/>
-        <location filename="../controller.py" line="7290"/>
-        <location filename="../controller.py" line="7305"/>
-        <location filename="../controller.py" line="7597"/>
-        <location filename="../controller.py" line="7619"/>
-        <location filename="../controller.py" line="7942"/>
-        <location filename="../controller.py" line="7952"/>
+        <location filename="../controller.py" line="7194"/>
+        <location filename="../controller.py" line="7211"/>
+        <location filename="../controller.py" line="7236"/>
+        <location filename="../controller.py" line="7301"/>
+        <location filename="../controller.py" line="7359"/>
+        <location filename="../controller.py" line="7374"/>
+        <location filename="../controller.py" line="7666"/>
+        <location filename="../controller.py" line="7688"/>
+        <location filename="../controller.py" line="8011"/>
+        <location filename="../controller.py" line="8021"/>
         <source>Hệ thống này không phát được âm thanh.</source>
         <translation>Audio playback is unavailable on this system.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="1967"/>
+        <location filename="../controller.py" line="2014"/>
         <source>{} không hỗ trợ ngôn ngữ {} — chọn một trong: {}</source>
         <translation>{} does not support language {} — choose one of: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="1977"/>
-        <location filename="../controller.py" line="2377"/>
-        <location filename="../controller.py" line="3606"/>
-        <location filename="../controller.py" line="3770"/>
+        <location filename="../controller.py" line="2024"/>
+        <location filename="../controller.py" line="2436"/>
+        <location filename="../controller.py" line="3675"/>
+        <location filename="../controller.py" line="3839"/>
         <source>Không thể lưu cài đặt: {}</source>
         <translation>Could not save settings: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="2341"/>
+        <location filename="../controller.py" line="2400"/>
         <source>Hồ sơ engine không hợp lệ: {}</source>
         <translation>Invalid engine profile: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="2349"/>
+        <location filename="../controller.py" line="2408"/>
         <source>Không thể đổi engine khi đang xử lý: {}</source>
         <translation>Cannot switch engines while busy: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5673"/>
+        <location filename="../controller.py" line="5742"/>
         <source>Giữ đoạn</source>
         <translation>Keep range</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5674"/>
+        <location filename="../controller.py" line="5743"/>
         <source>Giữ {}</source>
         <translation>Keep {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5677"/>
+        <location filename="../controller.py" line="5746"/>
         <source>Bỏ đoạn</source>
         <translation>Remove range</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="5678"/>
+        <location filename="../controller.py" line="5747"/>
         <source>Bỏ {}</source>
         <translation>Remove {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="7426"/>
+        <location filename="../controller.py" line="7495"/>
         <source>Đoạn này được tạo bằng {profile}. Hãy chuyển sang hồ sơ đó để tạo lại.</source>
         <translation>This clip was produced with {profile}. Switch to that profile to re-synthesize it.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="8074"/>
+        <location filename="../controller.py" line="8143"/>
         <source>Đang nhập một tệp khác — vui lòng đợi.</source>
         <translation>Another import is in progress — please wait.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="8084"/>
+        <location filename="../controller.py" line="8153"/>
         <source>Không tìm thấy tệp: {}</source>
         <translation>File not found: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="8088"/>
-        <location filename="../controller.py" line="8095"/>
+        <location filename="../controller.py" line="8157"/>
+        <location filename="../controller.py" line="8164"/>
         <source>Lỗi nhập tệp: {}</source>
         <translation>Could not import file: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="8199"/>
+        <location filename="../controller.py" line="8268"/>
         <source>Không thể khởi động mô hình: {}</source>
         <translation>Could not start the model: {}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9256"/>
+        <location filename="../controller.py" line="9343"/>
         <source>modelRepo phải là chuỗi ký tự.</source>
         <translation>modelRepo must be a string.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9269"/>
+        <location filename="../controller.py" line="9359"/>
         <source>defaultVoice phải là chuỗi ký tự không trống.</source>
         <translation>defaultVoice must be a non-empty string.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="9280"/>
+        <location filename="../controller.py" line="9428"/>
         <source>outputDir phải là chuỗi ký tự.</source>
         <translation>outputDir must be a string.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10445"/>
+        <location filename="../controller.py" line="10593"/>
         <source>Mô hình {m} không có trong danh mục của ứng dụng.</source>
         <translation>Model {m} is not in the app catalog.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10481"/>
+        <location filename="../controller.py" line="10629"/>
         <source>Đang tải {label}…</source>
         <translation>Downloading {label}…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10515"/>
+        <location filename="../controller.py" line="10663"/>
         <source>Đang gỡ {label}…</source>
         <translation>Removing {label}…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10527"/>
+        <location filename="../controller.py" line="10675"/>
         <source>Đã gỡ {name}.</source>
         <translation>Removed {name}.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10530"/>
+        <location filename="../controller.py" line="10678"/>
         <source>Không thể gỡ {name}: chưa cài đặt hoặc nằm ngoài thư mục ứng dụng.</source>
         <translation>Cannot remove {name}: it is not installed or is outside the app directory.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10656"/>
+        <location filename="../controller.py" line="10804"/>
         <source>Đang tải và kiểm tra ffmpeg…</source>
         <translation>Downloading and verifying ffmpeg…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10675"/>
+        <location filename="../controller.py" line="10823"/>
         <source>Đã cài đặt ffmpeg {version}.</source>
         <translation>Installed ffmpeg {version}.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10692"/>
+        <location filename="../controller.py" line="10840"/>
         <source>Đang gỡ ffmpeg…</source>
         <translation>Removing ffmpeg…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10704"/>
+        <location filename="../controller.py" line="10852"/>
         <source>Đã gỡ ffmpeg do ứng dụng cài.</source>
         <translation>Removed the app-installed ffmpeg.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10706"/>
+        <location filename="../controller.py" line="10854"/>
         <source>Chưa có ffmpeg do ứng dụng cài để gỡ.</source>
         <translation>There is no app-installed ffmpeg to remove.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10762"/>
+        <location filename="../controller.py" line="10910"/>
         <source>exportFormat phải là chuỗi ký tự.</source>
         <translation>exportFormat must be a string.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10774"/>
+        <location filename="../controller.py" line="10922"/>
         <source>m4bBitrate phải là chuỗi ký tự.</source>
         <translation>m4bBitrate must be a string.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10794"/>
+        <location filename="../controller.py" line="10942"/>
         <source>temperature phải là số trong khoảng 0.05 đến 2.0.</source>
         <translation>temperature must be a number between 0.05 and 2.0.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10809"/>
+        <location filename="../controller.py" line="10957"/>
         <source>speed phải là số trong khoảng 0.5 đến 2.0.</source>
         <translation>speed must be a number between 0.5 and 2.0.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="10824"/>
+        <location filename="../controller.py" line="10972"/>
         <source>silence_p phải là số trong khoảng 0.0 đến 2.0.</source>
         <translation>silence_p must be a number between 0.0 and 2.0.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="1851"/>
-        <location filename="../controller.py" line="1862"/>
+        <location filename="../controller.py" line="1891"/>
+        <location filename="../controller.py" line="1902"/>
         <source>Không kiểm tra được bản cập nhật: {}</source>
         <extracomment>The A/B listen targets of ``studioCompareMode``: the applied op stack (&quot;base&quot;, design label &quot;Gốc&quot;) or that stack plus the pending edits (&quot;pending&quot;, design label &quot;Đã chỉnh&quot;).</extracomment>
         <translation>Could not check for updates: {}</translation>
@@ -2586,372 +2596,373 @@
 <context>
     <name>SettingsEngine</name>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="74"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="89"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="148"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="75"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="79"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="94"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="155"/>
         <source>Sẵn sàng</source>
         <translation>Ready</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="76"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="81"/>
         <source>Đang chuẩn bị</source>
         <translation>Preparing</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="78"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="154"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="83"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="161"/>
         <source>Cần chú ý</source>
         <translation>Attention needed</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="80"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="145"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="166"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="85"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="152"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="173"/>
         <source>Không hỗ trợ</source>
         <translation>Unsupported</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="82"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="87"/>
         <source>Chưa sẵn sàng</source>
         <translation>Not ready</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="84"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="93"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="99"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="89"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="98"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="104"/>
         <source>Đang kiểm tra...</source>
         <translation>Checking…</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="91"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="96"/>
         <source>Đang tải mô hình...</source>
         <translation>Loading model…</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="95"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="100"/>
         <source>Lỗi mô hình</source>
         <translation>Model error</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="97"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="102"/>
         <source>Chưa có mô hình</source>
         <translation>No model yet</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="139"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="146"/>
         <source>Tự động</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="140"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="147"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="141"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="148"/>
         <source>GPU NVIDIA</source>
         <translation>NVIDIA GPU</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="150"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="157"/>
         <source>Đang tải</source>
         <translation>Downloading</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="152"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="159"/>
         <source>Đang xác thực</source>
         <translation>Verifying</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="156"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="163"/>
         <source>Đang kiểm tra</source>
         <translation>Checking</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="158"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="165"/>
         <source>Chưa cài đặt</source>
         <translation>Not installed</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="170"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="177"/>
         <source>Engine &amp; phần cứng</source>
         <translation>Engine &amp; hardware</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="180"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="255"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="264"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="187"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="263"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="272"/>
         <source>Backend suy luận</source>
         <translation>Inference backend</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="256"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="264"/>
         <source>Tự động chọn GPU NVIDIA khi có runtime CUDA, nếu không thì CPU</source>
         <translation>Auto uses the NVIDIA GPU when a CUDA runtime is available, otherwise the CPU</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="283"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="294"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="291"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="302"/>
         <source>Engine suy luận</source>
         <translation>Inference engine</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="283"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="321"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="291"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="329"/>
         <source>Ngôn ngữ tổng hợp</source>
         <translation>Synthesis language</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="290"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="298"/>
         <source>Họ mô hình</source>
         <translation>Model family</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="295"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="303"/>
         <source>Đổi engine sẽ giải phóng engine đang chạy; engine mới được nạp ở lần tổng hợp tiếp theo.</source>
         <translation>Switching engines releases the running one; the new engine loads on the next synthesis.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="307"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="315"/>
         <source>Tiếp tục cài đặt</source>
         <translation>Continue setup</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="308"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="316"/>
         <source>Tiếp tục cài đặt Qwen</source>
         <translation>Continue Qwen setup</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="322"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="330"/>
         <source>Danh sách chỉ gồm ngôn ngữ engine đang chọn chấp nhận.</source>
         <translation>The list shows only languages the selected engine accepts.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="334"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="342"/>
         <source>Nâng cao</source>
         <translation>Advanced</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="342"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="354"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="350"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="362"/>
         <source>Độ chính xác mô hình</source>
         <translation>Model precision</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="343"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="351"/>
         <source>int8 nhanh và nhẹ; fp32 cho chất lượng cao nhất</source>
         <translation>int8 is fast and light; fp32 gives the highest quality</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="375"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="383"/>
         <source>Runtime CUDA được quản lý</source>
         <translation>Managed CUDA runtime</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="378"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="386"/>
         <source>Cài đặt bị tắt: cần GPU NVIDIA và driver hỗ trợ CUDA 12.0 trở lên.</source>
         <translation>Installation is disabled: an NVIDIA GPU and a driver supporting CUDA 12.0 or later are required.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="379"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="387"/>
         <source>Tải một lần để dùng GPU NVIDIA, sau đó chạy ngoại tuyến</source>
         <translation>Download once to use the NVIDIA GPU, then run offline</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="389"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="397"/>
         <source>Runtime CUDA không khả dụng trên nền tảng này.</source>
         <translation>The CUDA runtime is unavailable on this platform.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="392"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="400"/>
         <source>Runtime CUDA đã sẵn sàng và đã được xác thực.</source>
         <translation>The CUDA runtime is ready and verified.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="394"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="402"/>
         <source>Đang tải runtime CUDA…</source>
         <translation>Downloading the CUDA runtime…</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="396"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="404"/>
         <source>Đang xác thực các tệp runtime CUDA…</source>
         <translation>Verifying CUDA runtime files…</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="398"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="406"/>
         <source>Không thể chuẩn bị runtime CUDA.</source>
         <translation>Could not prepare the CUDA runtime.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="400"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="408"/>
         <source>Runtime CUDA sẽ chỉ được kiểm tra khi bạn yêu cầu.</source>
         <translation>The CUDA runtime is checked only when you request it.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="402"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="410"/>
         <source>Chưa cài đặt runtime CUDA được quản lý.</source>
         <translation>The managed CUDA runtime is not installed.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="420"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="428"/>
         <source>Không hỗ trợ runtime CUDA</source>
         <translation>CUDA runtime is unsupported</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="431"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="439"/>
         <source>Cài đặt runtime CUDA thất bại</source>
         <translation>CUDA runtime installation failed</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="444"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="452"/>
         <source>Cần GPU NVIDIA và driver CUDA</source>
         <translation>An NVIDIA GPU and CUDA driver are required</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="445"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="453"/>
         <source>Không thể cài đặt runtime CUDA nhiều GB cho đến khi phát hiện GPU NVIDIA và driver hỗ trợ CUDA 12.0 trở lên. Bạn vẫn có thể kiểm tra lại driver hoặc các runtime cục bộ để chẩn đoán.</source>
         <translation>The multi-gigabyte CUDA runtime cannot be installed until an NVIDIA GPU and a driver supporting CUDA 12.0 or later are detected. You can still re-check the driver or check local runtimes for diagnostics.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="456"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="464"/>
         <source>Khởi động lại để áp dụng</source>
         <translation>Restart to apply</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="457"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="465"/>
         <source>Khởi động lại ứng dụng để dùng runtime CUDA mới cài đặt. Nếu một engine CUDA đã chạy, hãy khởi động lại trước khi gỡ runtime.</source>
         <translation>Restart the app to use the newly installed CUDA runtime. If a CUDA engine has run, restart before removing the runtime.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="473"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="474"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="481"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="482"/>
         <source>Cài đặt runtime CUDA</source>
         <translation>Install CUDA runtime</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="478"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="519"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="486"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="527"/>
         <source>Cần GPU NVIDIA và driver CUDA từ 12.0 trở lên — xem hướng dẫn trong Chẩn đoán.</source>
         <translation>Requires an NVIDIA GPU and a CUDA 12.0+ driver — see the guide under Diagnostics.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="488"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="489"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="496"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="497"/>
         <source>Kiểm tra lại driver</source>
         <translation>Re-check driver</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="502"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="503"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="510"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="511"/>
         <source>Hủy tải runtime CUDA</source>
         <translation>Cancel CUDA runtime download</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="515"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="516"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="523"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="524"/>
         <source>Thử lại cài đặt runtime CUDA</source>
         <translation>Retry CUDA runtime installation</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="529"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="530"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="537"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="538"/>
         <source>Gỡ runtime CUDA</source>
         <translation>Remove CUDA runtime</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="550"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="558"/>
         <source>Đã tải %1 / cần %2</source>
         <translation>Downloaded %1 of %2</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="570"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="578"/>
         <source>Tiến trình tải runtime CUDA</source>
         <translation>CUDA runtime download progress</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="585"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="593"/>
         <source>Thiết bị cho Qwen</source>
         <translation>Qwen device</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="587"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="595"/>
         <source>Chọn nơi chạy Qwen. Thay đổi áp dụng ở lần khởi động engine tiếp theo.</source>
         <translation>Choose where Qwen runs. Changes apply the next time the engine starts.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="588"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="596"/>
         <source>Máy này không có runtime Qwen cho thiết bị nào.</source>
         <translation>This machine has no Qwen runtime for any device.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="606"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="614"/>
         <source>Chẩn đoán</source>
         <translation>Diagnostics</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="607"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="615"/>
         <source>Hướng dẫn driver NVIDIA và quét runtime CUDA cục bộ</source>
         <translation>NVIDIA driver guide and local CUDA runtime scan</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="632"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="640"/>
         <source>Linux: kiểm tra driver và dòng `CUDA Version` (cần ≥ 12.0):</source>
         <translation>Linux: check the driver and its `CUDA Version` line (needs ≥ 12.0):</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="654"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="662"/>
         <source>Sau khi cài driver, khởi động lại máy. Chỉ cần driver — không cần cài CUDA Toolkit.</source>
         <translation>Restart the machine after installing the driver. The driver alone is enough — no CUDA Toolkit required.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="667"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="675"/>
         <source>Windows: chạy lệnh sau trong Command Prompt hoặc PowerShell và xem dòng `CUDA Version` (cần ≥ 12.0):</source>
         <translation>Windows: run the following in Command Prompt or PowerShell and check the `CUDA Version` line (needs ≥ 12.0):</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="687"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="695"/>
         <source>Nếu chưa có driver, cập nhật qua GeForce Experience hoặc nút tải bên dưới (Game Ready / Studio), rồi khởi động lại.</source>
         <translation>If no driver is installed, update it via GeForce Experience or the download button below (Game Ready / Studio), then restart.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="698"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="706"/>
         <source>Máy không có GPU NVIDIA thì không dùng được runtime CUDA — dùng backend ONNX (CPU).</source>
         <translation>Machines without an NVIDIA GPU cannot use the CUDA runtime — use the ONNX (CPU) backend.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="712"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="713"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="720"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="721"/>
         <source>Mở trang tải driver NVIDIA</source>
         <translation>Open the NVIDIA driver download page</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="730"/>
-        <location filename="../qml/settings/SettingsEngine.qml" line="731"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="738"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="739"/>
         <source>Kiểm tra runtime CUDA cục bộ</source>
         <translation>Check local CUDA runtimes</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="744"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="752"/>
         <source>Đã phát hiện %1 runtime CUDA cục bộ.</source>
         <translation>Detected %1 local CUDA runtimes.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="746"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="754"/>
         <source>Chưa quét runtime CUDA cục bộ.</source>
         <translation>Local CUDA runtimes have not been checked.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="754"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="762"/>
         <source>Quét này chỉ để chẩn đoán. Ứng dụng chỉ sử dụng runtime được quản lý đã xác thực.</source>
         <translation>This scan is diagnostic only. The app uses only the verified managed runtime.</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="769"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="777"/>
         <source>%1 — tương thích</source>
         <translation>%1 — compatible</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsEngine.qml" line="770"/>
+        <location filename="../qml/settings/SettingsEngine.qml" line="778"/>
         <source>%1 — không tương thích: %2</source>
         <translation>%1 — incompatible: %2</translation>
     </message>
@@ -4016,52 +4027,52 @@
         <translation>Match operating system</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="354"/>
+        <location filename="../qml/SettingsTab.qml" line="356"/>
         <source>Chọn thư mục xuất âm thanh</source>
         <translation>Choose the audio export folder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="435"/>
+        <location filename="../qml/SettingsTab.qml" line="437"/>
         <source>Cài đặt</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="465"/>
+        <location filename="../qml/SettingsTab.qml" line="467"/>
         <source>Tìm cài đặt (CUDA, giọng mặc định…)</source>
         <translation>Search settings (CUDA, default voice…)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="475"/>
+        <location filename="../qml/SettingsTab.qml" line="477"/>
         <source>Tìm cài đặt</source>
         <translation>Search settings</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="484"/>
+        <location filename="../qml/SettingsTab.qml" line="486"/>
         <source>Xóa tìm kiếm</source>
         <translation>Clear search</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="530"/>
+        <location filename="../qml/SettingsTab.qml" line="532"/>
         <source>Mục cài đặt: %1</source>
         <translation>Settings section: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="549"/>
+        <location filename="../qml/SettingsTab.qml" line="551"/>
         <source>Không có cài đặt nào khớp với “%1”.</source>
         <translation>No settings match “%1”.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="363"/>
+        <location filename="../qml/SettingsTab.qml" line="365"/>
         <source>Toàn bộ tệp đã tải sẽ bị xóa khỏi máy. Bạn sẽ cần tải lại để dùng lại.</source>
         <translation>Every downloaded file will be deleted from this machine. You will need to download it again to use it.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="364"/>
+        <location filename="../qml/SettingsTab.qml" line="366"/>
         <source>Gỡ runtime</source>
         <translation>Remove runtime</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="362"/>
+        <location filename="../qml/SettingsTab.qml" line="364"/>
         <source>Gỡ runtime CUDA?</source>
         <translation>Remove the CUDA runtime?</translation>
     </message>
@@ -4081,7 +4092,7 @@
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsTab.qml" line="596"/>
+        <location filename="../qml/SettingsTab.qml" line="598"/>
         <source>Không thể lưu cài đặt</source>
         <translation>Could not save settings</translation>
     </message>
@@ -4219,79 +4230,149 @@
 <context>
     <name>SettingsVoice</name>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="17"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="22"/>
         <source>Giọng &amp; nhịp đọc</source>
         <translation>Voice &amp; pacing</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="28"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="33"/>
         <source>Giọng đọc mặc định</source>
         <translation>Default voice</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="33"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="38"/>
         <source>Giọng được tự động chọn khi mở ứng dụng</source>
         <translation>The voice pre-selected when the app opens</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="43"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="48"/>
         <source>Chưa đặt</source>
         <translation>Not set</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="54"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="59"/>
         <source>Chọn trong Giọng đọc</source>
         <translation>Choose in Voices</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="55"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="60"/>
         <source>Mở Giọng đọc để chọn giọng mặc định</source>
         <translation>Open Voices to choose the default voice</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="69"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="74"/>
         <source>Temperature (Độ biến thiên)</source>
         <translation>Temperature (variation)</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="74"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="79"/>
         <source>0.6 – 0.8: Chuẩn, ổn định tự nhiên; 0.9+: Nhiều biểu cảm và ngữ điệu hơn</source>
         <translation>0.6 – 0.8: standard, naturally stable; 0.9+: more expressive, more intonation</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="91"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="96"/>
         <source>Temperature</source>
         <translation>Temperature</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="112"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="117"/>
         <source>Tốc độ đọc (Speed)</source>
         <translation>Reading speed</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="113"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="118"/>
         <source>0.5× – 2.0×: Điều chỉnh tốc độ phát giọng đọc (mặc định 1.0×)</source>
         <translation>0.5× – 2.0×: Adjust voice playback speed (default 1.0×)</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="123"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="128"/>
         <source>Tốc độ đọc</source>
         <translation>Reading speed</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="145"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="150"/>
         <source>Khoảng lặng ngắt câu (Pause)</source>
         <translation>Sentence pause duration</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="146"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="151"/>
         <source>0.0s – 2.0s: Độ dài khoảng lặng giữa các câu và đoạn văn (mặc định 0.15s)</source>
         <translation>0.0s – 2.0s: Pause duration between sentences and paragraphs (default 0.15s)</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsVoice.qml" line="156"/>
+        <location filename="../qml/settings/SettingsVoice.qml" line="161"/>
         <source>Khoảng lặng ngắt câu</source>
         <translation>Sentence pause</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="190"/>
+        <source>Từ điển phát âm (IPA)</source>
+        <translation>Pronunciation dictionary (IPA)</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="191"/>
+        <source>Ghi đè cách đọc từ viết tắt, tên riêng hoặc thuật ngữ bằng phiên âm IPA cho VieNeu-TTS</source>
+        <translation>Override pronunciation of acronyms, proper nouns, or technical terms with IPA phonemes for VieNeu-TTS</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="193"/>
+        <source>%1 mục</source>
+        <translation>%1 entries</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="194"/>
+        <source>Trống</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="208"/>
+        <source>Từ gốc</source>
+        <translation>Source word</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="209"/>
+        <source>Từ gốc (VD: NVIDIA)</source>
+        <translation>Source word (e.g. NVIDIA)</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="217"/>
+        <source>Phiên âm IPA</source>
+        <translation>IPA phonemes</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="218"/>
+        <source>Phiên âm IPA (VD: ɛn vˈiː dˈiː ə)</source>
+        <translation>IPA phonemes (e.g. ɛn vˈiː dˈiː ə)</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="228"/>
+        <source>Thêm</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="229"/>
+        <source>Thêm mục vào từ điển phát âm</source>
+        <translation>Add entry to pronunciation dictionary</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="299"/>
+        <source>Xóa mục phát âm</source>
+        <translation>Remove pronunciation entry</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="300"/>
+        <source>Xóa mục %1</source>
+        <translation>Remove entry %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="323"/>
+        <source>Xóa tất cả</source>
+        <translation>Clear all</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsVoice.qml" line="324"/>
+        <source>Xóa toàn bộ từ điển phát âm</source>
+        <translation>Clear entire pronunciation dictionary</translation>
     </message>
 </context>
 <context>
@@ -6577,68 +6658,68 @@
         <translation>Choose a voice</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="175"/>
+        <location filename="../qml/components/VoicePicker.qml" line="179"/>
         <source>Đổi giọng đọc: %1</source>
         <translation>Change voice: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="235"/>
+        <location filename="../qml/components/VoicePicker.qml" line="239"/>
         <source>Miền Bắc</source>
         <translation>Northern</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="237"/>
+        <location filename="../qml/components/VoicePicker.qml" line="241"/>
         <source>Miền Trung</source>
         <translation>Central</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="239"/>
+        <location filename="../qml/components/VoicePicker.qml" line="243"/>
         <source>Miền Nam</source>
         <translation>Southern</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="249"/>
+        <location filename="../qml/components/VoicePicker.qml" line="253"/>
         <source>Nam</source>
         <comment>voice gender: male</comment>
         <translation>Male</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="251"/>
+        <location filename="../qml/components/VoicePicker.qml" line="255"/>
         <source>Nữ</source>
         <comment>voice gender: female</comment>
         <translation>Female</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="261"/>
+        <location filename="../qml/components/VoicePicker.qml" line="265"/>
         <source>kể chuyện</source>
         <comment>voice style: storytelling</comment>
         <translation>Storytelling</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="263"/>
+        <location filename="../qml/components/VoicePicker.qml" line="267"/>
         <source>tin tức</source>
         <comment>voice style: news</comment>
         <translation>News</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="265"/>
+        <location filename="../qml/components/VoicePicker.qml" line="269"/>
         <source>tự nhiên</source>
         <comment>voice style: natural</comment>
         <translation>Natural</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="267"/>
+        <location filename="../qml/components/VoicePicker.qml" line="271"/>
         <source>đọc truyện</source>
         <comment>voice style: reading</comment>
         <translation>Reading</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="158"/>
+        <location filename="../qml/components/VoicePicker.qml" line="162"/>
         <source>Chọn giọng đọc…</source>
         <translation>Choose a voice…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/VoicePicker.qml" line="777"/>
+        <location filename="../qml/components/VoicePicker.qml" line="781"/>
         <source>%n giọng</source>
         <translation>
             <numerusform>%n voice</numerusform>
@@ -6646,28 +6727,33 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="811"/>
+        <location filename="../qml/components/VoicePicker.qml" line="815"/>
         <source>Tìm giọng đọc…</source>
         <translation>Search voices…</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="844"/>
+        <location filename="../qml/components/VoicePicker.qml" line="848"/>
         <source>Xóa bộ lọc</source>
         <translation>Clear filter</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="1118"/>
+        <location filename="../qml/components/VoicePicker.qml" line="1058"/>
+        <source>★ Nổi bật</source>
+        <translation>★ Featured</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VoicePicker.qml" line="1143"/>
         <source>Nghe thử giọng này</source>
         <translation>Preview this voice</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="617"/>
+        <location filename="../qml/components/VoicePicker.qml" line="621"/>
         <source>Nghe thử giọng đang chọn</source>
         <translation>Preview selected voice</translation>
     </message>
     <message>
-        <location filename="../qml/components/VoicePicker.qml" line="617"/>
-        <location filename="../qml/components/VoicePicker.qml" line="1118"/>
+        <location filename="../qml/components/VoicePicker.qml" line="621"/>
+        <location filename="../qml/components/VoicePicker.qml" line="1143"/>
         <source>Dừng nghe thử</source>
         <translation>Stop preview</translation>
     </message>
@@ -6691,14 +6777,14 @@
     </message>
     <message>
         <location filename="../qml/VoicesTab.qml" line="177"/>
-        <location filename="../qml/VoicesTab.qml" line="593"/>
+        <location filename="../qml/VoicesTab.qml" line="626"/>
         <source>Nam</source>
         <comment>voice gender: male</comment>
         <translation>Male</translation>
     </message>
     <message>
         <location filename="../qml/VoicesTab.qml" line="179"/>
-        <location filename="../qml/VoicesTab.qml" line="594"/>
+        <location filename="../qml/VoicesTab.qml" line="627"/>
         <source>Nữ</source>
         <comment>voice gender: female</comment>
         <translation>Female</translation>
@@ -6728,138 +6814,143 @@
         <translation>Reading</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="364"/>
+        <location filename="../qml/VoicesTab.qml" line="361"/>
+        <source>★ Nổi bật</source>
+        <translation>★ Featured</translation>
+    </message>
+    <message>
+        <location filename="../qml/VoicesTab.qml" line="397"/>
         <source>Đang dùng</source>
         <translation>In use</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="364"/>
+        <location filename="../qml/VoicesTab.qml" line="397"/>
         <source>Dùng giọng này</source>
         <translation>Use this voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="365"/>
+        <location filename="../qml/VoicesTab.qml" line="398"/>
         <source>Dùng %1 cho Tạo giọng đọc</source>
         <translation>Use %1 for Create voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="376"/>
+        <location filename="../qml/VoicesTab.qml" line="409"/>
         <source>Mặc định</source>
         <translation>Default</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="376"/>
+        <location filename="../qml/VoicesTab.qml" line="409"/>
         <source>Đặt làm mặc định</source>
         <translation>Set as default</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="378"/>
+        <location filename="../qml/VoicesTab.qml" line="411"/>
         <source>%1 là giọng mặc định</source>
         <translation>%1 is the default voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="379"/>
+        <location filename="../qml/VoicesTab.qml" line="412"/>
         <source>Đặt %1 làm giọng mặc định</source>
         <translation>Set %1 as the default voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="391"/>
+        <location filename="../qml/VoicesTab.qml" line="424"/>
         <source>Dừng nghe thử</source>
         <translation>Stop preview</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="392"/>
+        <location filename="../qml/VoicesTab.qml" line="425"/>
         <source>Nghe thử %1</source>
         <translation>Preview %1</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="397"/>
+        <location filename="../qml/VoicesTab.qml" line="430"/>
         <source>Không thể nghe thử khi đang tạo âm thanh.</source>
         <translation>Previews are unavailable while audio is generating.</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="425"/>
+        <location filename="../qml/VoicesTab.qml" line="458"/>
         <source>Giọng đọc</source>
         <translation>Voices</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="430"/>
-        <location filename="../qml/VoicesTab.qml" line="634"/>
+        <location filename="../qml/VoicesTab.qml" line="463"/>
+        <location filename="../qml/VoicesTab.qml" line="667"/>
         <source>Tạo giọng mới</source>
         <translation>Create new voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="458"/>
+        <location filename="../qml/VoicesTab.qml" line="491"/>
         <source>Chọn giọng cho Tạo giọng đọc — bấm &quot;Dùng giọng này&quot; trên một giọng.</source>
         <translation>Choosing a voice for Create voice — click &quot;Use this voice&quot; on a voice.</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="468"/>
+        <location filename="../qml/VoicesTab.qml" line="501"/>
         <source>Hủy</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="469"/>
+        <location filename="../qml/VoicesTab.qml" line="502"/>
         <source>Hủy chọn giọng, quay lại Tạo giọng đọc</source>
         <translation>Cancel choosing and go back to Create voice</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="483"/>
+        <location filename="../qml/VoicesTab.qml" line="516"/>
         <source>Giọng mặc định: %1</source>
         <translation>Default voice: %1</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="484"/>
+        <location filename="../qml/VoicesTab.qml" line="517"/>
         <source>Chưa đặt giọng mặc định.</source>
         <translation>No default voice set.</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="542"/>
+        <location filename="../qml/VoicesTab.qml" line="575"/>
         <source>Tìm theo tên, giới tính, vùng miền…</source>
         <translation>Search by name, gender, region…</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="552"/>
+        <location filename="../qml/VoicesTab.qml" line="585"/>
         <source>Tìm giọng đọc</source>
         <translation>Search voices</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="576"/>
+        <location filename="../qml/VoicesTab.qml" line="609"/>
         <source>Xóa tìm kiếm</source>
         <translation>Clear search</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="590"/>
+        <location filename="../qml/VoicesTab.qml" line="623"/>
         <source>Giới tính</source>
         <translation>Gender</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="592"/>
+        <location filename="../qml/VoicesTab.qml" line="625"/>
         <source>Tất cả</source>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="619"/>
+        <location filename="../qml/VoicesTab.qml" line="652"/>
         <source>Mọi phong cách</source>
         <translation>All styles</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="647"/>
+        <location filename="../qml/VoicesTab.qml" line="680"/>
         <source>Không có giọng nào khớp bộ lọc.</source>
         <translation>No voices match the filters.</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="657"/>
+        <location filename="../qml/VoicesTab.qml" line="690"/>
         <source>Xóa bộ lọc</source>
         <translation>Clear filter</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="700"/>
+        <location filename="../qml/VoicesTab.qml" line="733"/>
         <source>Giọng đã sao chép</source>
         <translation>Cloned voices</translation>
     </message>
     <message>
-        <location filename="../qml/VoicesTab.qml" line="708"/>
+        <location filename="../qml/VoicesTab.qml" line="741"/>
         <source>Chưa có giọng sao chép nào — chọn &quot;Tạo giọng mới&quot; để tạo từ một đoạn âm thanh mẫu 3–8 giây.</source>
         <translation>No cloned voices yet — choose &quot;Create new voice&quot; to make one from a 3–8 second sample clip.</translation>
     </message>

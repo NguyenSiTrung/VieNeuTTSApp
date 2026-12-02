@@ -76,7 +76,8 @@ ComboBox {
                     // pinned speaker's native language has no label token).
                     region: inner[j].region !== undefined ? inner[j].region : "",
                     gender: inner[j].gender !== undefined ? inner[j].gender : "",
-                    style: inner[j].style !== undefined ? inner[j].style : ""
+                    style: inner[j].style !== undefined ? inner[j].style : "",
+                    featured: Boolean(inner[j].featured)
                 });
         }
         return rows;
@@ -95,6 +96,7 @@ ComboBox {
                     region: row.region !== undefined ? row.region : "",
                     gender: row.gender !== undefined ? row.gender : "",
                     style: row.style !== undefined ? row.style : "",
+                    featured: Boolean(row.featured),
                     flatIndex: i
                 });
             }
@@ -110,6 +112,7 @@ ComboBox {
                     region: "",
                     gender: "",
                     style: "",
+                    featured: false,
                     flatIndex: i
                 };
                 continue;
@@ -125,6 +128,7 @@ ComboBox {
                     region: row.region !== undefined ? row.region : "",
                     gender: row.gender !== undefined ? row.gender : "",
                     style: row.style !== undefined ? row.style : "",
+                    featured: Boolean(row.featured),
                     flatIndex: i
                 });
             }
@@ -1037,6 +1041,27 @@ ComboBox {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: 4
+
+                                    // Featured Editor's Pick Tag
+                                    Rectangle {
+                                        objectName: "voicePickerFeaturedBadge"
+                                        visible: Boolean(voiceRow.modelData && voiceRow.modelData.featured)
+                                        radius: Theme.radiusPill
+                                        color: Theme.accentSubtle
+                                        implicitWidth: pickerFeaturedLabel.implicitWidth + 10
+                                        implicitHeight: 18
+
+                                        Label {
+                                            id: pickerFeaturedLabel
+
+                                            anchors.centerIn: parent
+                                            text: qsTr("★ Nổi bật")
+                                            color: Theme.accent
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
+                                            font.weight: Theme.fontWeightBold
+                                        }
+                                    }
 
                                     // Region Tag
                                     Rectangle {

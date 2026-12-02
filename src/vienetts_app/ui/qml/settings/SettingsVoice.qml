@@ -4,18 +4,23 @@ import QtQuick.Layouts
 import "../components"
 import ".."
 
+pragma ComponentBehavior: Bound
+
 // Cài đặt › Giọng & nhịp đọc (FR-4.2): the default voice (read-only here —
-// FR-3.6: it is chosen in Giọng đọc) and the synthesis pacing defaults.
+// FR-3.6: it is chosen in Giọng đọc), the synthesis pacing defaults, and the
+// VieNeu pronunciation dictionary (phoneme_dict, vieneu 3.8.6).
 //
 // objectNames (tested contract): settingsSection_voice,
 // settingsDefaultVoiceValue, settingsDefaultVoiceLink, defaultVoiceNote,
-// temperatureSpin, temperatureNote, speedSpin, silencePSpin.
+// temperatureSpin, temperatureNote, speedSpin, silencePSpin,
+// phonemeDictDisclosure, phonemeDictToggle, phonemeWordField,
+// phonemeIpaField, phonemeAddButton, phonemeClearButton.
 SettingsSection {
     id: section
 
     sectionId: "voice"
     title: qsTr("Giọng & nhịp đọc")
-    hasMatch: anyMatch([voiceRow, temperatureRow, speedRow, pauseRow])
+    hasMatch: anyMatch([voiceRow, temperatureRow, speedRow, pauseRow, phonemeDictDisclosure])
 
     AppCard {
         Layout.fillWidth: true
@@ -165,6 +170,164 @@ SettingsSection {
                 }
 
                 onRealValueChanged: controller.silenceP = realValue
+            }
+        }
+    }
+
+    // ── Từ điển phát âm (phoneme_dict, vieneu 3.8.6) ─────────────────────
+    AppCard {
+        objectName: "phonemeDictCard"
+        visible: phonemeDictDisclosure.visible
+        Layout.fillWidth: true
+
+        SettingsDisclosure {
+            id: phonemeDictDisclosure
+
+            objectName: "phonemeDictDisclosure"
+            toggleObjectName: "phonemeDictToggle"
+            filter: section.filter
+            shown: !EngineState.needsManagedInstall
+            title: qsTr("Từ điển phát âm (IPA)")
+            description: qsTr("Ghi đè cách đọc từ viết tắt, tên riêng hoặc thuật ngữ bằng phiên âm IPA cho VieNeu-TTS")
+            valueText: controller && controller.phonemeDictCount > 0
+                ? qsTr("%1 mục").arg(controller.phonemeDictCount)
+                : qsTr("Trống")
+            keywords: "phoneme dictionary IPA phát âm từ điển"
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: section.compact ? 1 : 3
+                columnSpacing: Theme.spacingSm
+                rowSpacing: Theme.spacingSm
+
+                AppTextField {
+                    id: phonemeWordField
+
+                    objectName: "phonemeWordField"
+                    Layout.fillWidth: true
+                    accessibleLabel: qsTr("Từ gốc")
+                    placeholderText: qsTr("Từ gốc (VD: NVIDIA)")
+                }
+
+                AppTextField {
+                    id: phonemeIpaField
+
+                    objectName: "phonemeIpaField"
+                    Layout.fillWidth: true
+                    accessibleLabel: qsTr("Phiên âm IPA")
+                    placeholderText: qsTr("Phiên âm IPA (VD: ɛn vˈiː dˈiː ə)")
+                    onAccepted: phonemeAddButton.clicked()
+                }
+
+                AppButton {
+                    id: phonemeAddButton
+
+                    objectName: "phonemeAddButton"
+                    variant: "primary"
+                    size: "sm"
+                    text: qsTr("Thêm")
+                    accessibleLabel: qsTr("Thêm mục vào từ điển phát âm")
+                    enabled: phonemeWordField.text.trim() !== ""
+                        && phonemeIpaField.text.trim() !== ""
+                    onClicked: {
+                        if (controller && controller.setPhonemeEntry(
+                                phonemeWordField.text, phonemeIpaField.text)) {
+                            phonemeWordField.text = "";
+                            phonemeIpaField.text = "";
+                        }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacingXs
+                visible: controller && controller.phonemeDictCount > 0
+
+                Repeater {
+                    model: controller ? controller.phonemeDict : []
+
+                    delegate: Rectangle {
+                        id: phonemeRow
+
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        implicitHeight: Math.max(36, entryLayout.implicitHeight + Theme.spacingXs * 2)
+                        radius: Theme.radiusSm
+                        color: Theme.surfaceAlt
+                        border.width: 1
+                        border.color: Theme.borderSubtle
+
+                        RowLayout {
+                            id: entryLayout
+
+                            anchors.fill: parent
+                            anchors.leftMargin: Theme.spacingSm
+                            anchors.rightMargin: Theme.spacingXs
+                            spacing: Theme.spacingSm
+
+                            Label {
+                                text: phonemeRow.modelData.word
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSm
+                                font.weight: Theme.fontWeightMedium
+                                elide: Text.ElideRight
+                                Layout.maximumWidth: 180
+                            }
+
+                            Label {
+                                text: "→"
+                                color: Theme.textSubtle
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSm
+                            }
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: phonemeRow.modelData.phonemes
+                                color: Theme.textMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSm
+                                elide: Text.ElideRight
+                            }
+
+                            AppIconButton {
+                                size: "sm"
+                                iconKind: "close"
+                                tooltipText: qsTr("Xóa mục phát âm")
+                                accessibleLabel: qsTr("Xóa mục %1").arg(phonemeRow.modelData.word)
+                                onClicked: {
+                                    if (controller)
+                                        controller.removePhonemeEntry(phonemeRow.modelData.word);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    AppButton {
+                        id: phonemeClearButton
+
+                        objectName: "phonemeClearButton"
+                        variant: "secondary"
+                        size: "sm"
+                        text: qsTr("Xóa tất cả")
+                        accessibleLabel: qsTr("Xóa toàn bộ từ điển phát âm")
+                        onClicked: {
+                            if (controller)
+                                controller.clearPhonemeDict();
+                        }
+                    }
+                }
             }
         }
     }

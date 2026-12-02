@@ -121,9 +121,7 @@ def to_extended(path_or_url: str | Path | None) -> Path:
     raw = str(path)
     if raw.startswith("\\\\?\\") or raw.startswith("\\\\.\\"):
         return path
-    if os.path.__name__ == "ntpath":
-        raw = os.path.abspath(raw)
-    elif re.match(r"^[A-Za-z]:[\\/]", raw) or raw.startswith("\\\\"):
+    if re.match(r"^[A-Za-z]:[\\/]", raw) or raw.startswith("\\\\"):
         raw = ntpath.normpath(raw)
     else:
         raw = os.path.abspath(raw)

@@ -12,12 +12,14 @@ import ast
 import hashlib
 import io
 import json
+import ntpath
 import os
 import stat
 import sys
 import time
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -409,10 +411,23 @@ class TestSafeRemove:
                 handler(os.unlink, str(item2), (FileNotFoundError, non_perm, None))
 
         # On Windows, _writable_path adds the \\?\ prefix without mangling PosixPaths.
+        was_windows = os.name == "nt"
         monkeypatch.setattr(os, "name", "nt")
         win_path = mi._writable_path(Path(r"C:\Users\me\models\tree"))
         assert str(win_path).startswith("\\\\?\\C:\\")
-        assert mi._writable_path(tmp_path) == tmp_path
+        if was_windows:
+            assert str(mi._writable_path(tmp_path)).startswith("\\\\?\\")
+        else:
+            assert mi._writable_path(tmp_path) == tmp_path
+
+        # Containment check must match mixed plain and \\?\ Windows paths (e.g. simulated rmtree).
+        monkeypatch.setattr(mi, "os", SimpleNamespace(name="nt", path=ntpath, fspath=os.fspath))
+        assert mi._path_within_root(
+            r"C:\Users\me\models\tree\sub", Path(r"\\?\C:\Users\me\models\tree")
+        )
+        assert not mi._path_within_root(
+            r"C:\Users\me\models\other", Path(r"\\?\C:\Users\me\models\tree")
+        )
 
     def test_safe_remove_strict_raises_when_target_remains(
         self, tmp_path: Path, monkeypatch

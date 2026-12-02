@@ -286,9 +286,12 @@ def _validate_header_fields(frame_type: str, fields: Mapping[str, Any]) -> None:
         _require_str(fields, "message", maximum=MAX_MESSAGE_CHARS)
         if "fatal" in fields:
             _require_bool(fields, "fatal")
-    elif frame_type == "cancel" or frame_type == "shutdown":
-        if "reason" in fields and not isinstance(fields["reason"], str):
-            raise ProtocolError("frame field 'reason' must be a string")
+    elif (
+        frame_type in ("cancel", "shutdown")
+        and "reason" in fields
+        and not isinstance(fields["reason"], str)
+    ):
+        raise ProtocolError("frame field 'reason' must be a string")
 
 
 def validate_frame(frame: Frame) -> Frame:

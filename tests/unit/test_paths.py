@@ -140,6 +140,15 @@ class TestToExtended:
         assert to_extended("relative/./file.wav") == Path(r"\\?\C:\Work\file.wav")
         assert seen_rel == [r"relative\file.wav"]
 
+        # Simulate Windows ntpath (__name__ == "ntpath") without mutating global os.path.
+        nt_os = SimpleNamespace(
+            name="nt",
+            path=SimpleNamespace(__name__="ntpath", abspath=fake_abspath),
+        )
+        monkeypatch.setattr(paths_module, "os", nt_os)
+        assert to_extended("relative/./file.wav") == Path(r"\\?\C:\Work\file.wav")
+        assert seen_rel == [r"relative\file.wav", r"relative\file.wav"]
+
 
 class TestToShortPath:
     def test_to_short_path(self, tmp_path: Path) -> None:

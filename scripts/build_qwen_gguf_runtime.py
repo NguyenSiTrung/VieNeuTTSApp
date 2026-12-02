@@ -371,7 +371,10 @@ def stage_pack(
         if floor is not None:
             build_info["measuredGlibcFloor"] = f"glibc >= {floor} (measured from pack binaries)"
     info_path = pack_dir / "BUILD-INFO.json"
-    info_path.write_text(json.dumps(build_info, indent=2, ensure_ascii=False) + "\n")
+    info_path.write_text(
+        json.dumps(build_info, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     staged.append(info_path)
     return staged
 

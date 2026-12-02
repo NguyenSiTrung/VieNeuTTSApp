@@ -80,9 +80,10 @@ jobs:
           pip install -e ".[dev]" "pyinstaller${{ env.PYINSTALLER_VERSION }}"
 
       - name: Lint (ruff)
+        shell: bash
         run: |
-          ruff check .
-          ruff format --check .
+          python -m ruff check .
+          python -m ruff format --check .
 
       - name: Test (full suite, offscreen Qt)
         env:

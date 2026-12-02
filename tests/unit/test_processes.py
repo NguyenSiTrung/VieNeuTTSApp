@@ -71,7 +71,7 @@ def test_find_executable_order_is_managed_then_path_then_well_known(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     managed = _stub(tmp_path / "managed", "tool")
-    on_path = _stub(tmp_path / "path", "tool")
+    on_path = _stub(tmp_path / "path", "tool.exe" if sys.platform == "win32" else "tool")
     brew = _stub(tmp_path / "opt" / "homebrew" / "bin", "tool")
     darwin: dict[str, Any] = {
         "well_known_dirs": [str(tmp_path / "nowhere"), str(brew.parent)],

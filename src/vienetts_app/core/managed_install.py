@@ -365,10 +365,16 @@ def replace_retrying(
             time.sleep(sleep_s)
 
 
+def _normalize_containment_path(raw: str) -> str:
+    if os.name == "nt" or raw.startswith("\\\\?\\"):
+        raw = normalize_windows_path(raw)
+    return os.path.normcase(os.path.abspath(raw))
+
+
 def _path_within_root(candidate: str, root: Path) -> bool:
     try:
-        cand_norm = os.path.normcase(os.path.abspath(candidate))
-        root_norm = os.path.normcase(os.path.abspath(os.fspath(root)))
+        cand_norm = _normalize_containment_path(candidate)
+        root_norm = _normalize_containment_path(os.fspath(root))
         return os.path.commonpath([cand_norm, root_norm]) == root_norm
     except ValueError:
         return False

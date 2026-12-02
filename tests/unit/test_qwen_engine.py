@@ -247,7 +247,7 @@ class TestInitialize:
 
         tmp_path = tmp_path / "case-b"
 
-        engine = start_engine(engines, tmp_path, "silent", handshake_timeout=0.15)
+        engine = start_engine(engines, tmp_path, "silent", handshake_timeout=0.6)
         with pytest.raises(QwenEngineError, match="hello"):
             engine.initialize()
         assert engine.is_initialized is False

@@ -39,6 +39,20 @@ import sys
 import threading
 import time
 
+MODE = sys.argv[1] if len(sys.argv) > 1 else "ok"
+LOG = os.environ.get("FAKE_HOST_LOG", "")
+
+
+def log(event, **fields):
+    if not LOG:
+        return
+    with open(LOG, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"event": event, **fields}, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    log("start", pid=os.getpid())
+
 from vienetts_app.core.qwen_protocol import (
     RUNTIME_INCOMPLETE_CODE,
     EndOfStream,
@@ -48,20 +62,11 @@ from vienetts_app.core.qwen_protocol import (
     write_frame,
 )
 
-MODE = sys.argv[1] if len(sys.argv) > 1 else "ok"
-LOG = os.environ.get("FAKE_HOST_LOG", "")
 OUT = sys.stdout.buffer
 SESSION = SessionState("host")
 WRITE_LOCK = threading.Lock()
 CANCEL = threading.Event()
 SYNTHESIZED = []
-
-
-def log(event, **fields):
-    if not LOG:
-        return
-    with open(LOG, "a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"event": event, **fields}, sort_keys=True) + "\n")
 
 
 def emit(frame):
@@ -212,7 +217,6 @@ def synthesize(frame):
 
 
 def main():
-    log("start", pid=os.getpid())
     if MODE == "kill_required":
         signal.signal(signal.SIGTERM, signal.SIG_IGN)  # force the parent to escalate
     if MODE == "wrong_handshake":

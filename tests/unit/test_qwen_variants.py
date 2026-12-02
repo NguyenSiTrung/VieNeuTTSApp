@@ -573,6 +573,7 @@ class TestQwenModelManagerHardening:
         from pathlib import Path
 
         from vienetts_app.core import managed_install as mi
+        from vienetts_app.core.paths import to_extended
         from vienetts_app.core.qwen_model_manager import QwenModelManager
 
         profile, blobs = self._profile()
@@ -607,9 +608,10 @@ class TestQwenModelManagerHardening:
         assert status.state == "ready", status.error
 
         # local_dir for speech_tokenizer/model.safetensors MUST be .staging/shared.
-        assert Path(local_dirs["speech_tokenizer/model.safetensors"]) == (
-            tmp_path / "models" / ".staging" / "shared"
-        )
+        expected_shared_staging = tmp_path / "models" / ".staging" / "shared"
+        if os.name == "nt":
+            expected_shared_staging = to_extended(expected_shared_staging.resolve())
+        assert Path(local_dirs["speech_tokenizer/model.safetensors"]) == expected_shared_staging
         # Zero double-nested speech_tokenizer/, zero .cache/, zero leftover .staging/shared/.
         assert not (
             tmp_path / "models" / "shared" / "speech_tokenizer" / "speech_tokenizer"

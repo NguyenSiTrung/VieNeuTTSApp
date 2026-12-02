@@ -66,6 +66,7 @@ from vienetts_app.core.ai_models import (
     resolve_whisper_cpp_cli,
     resolve_whisper_cpp_variant,
 )
+from vienetts_app.core.managed_install import is_same_file
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SPEC_PATH = PROJECT_ROOT / "packaging" / "vienetts-app.spec"
@@ -1216,7 +1217,11 @@ def test_promote_runtime_dir_retries_permission_error_and_restores_backup(
     attempts = {"backup": 0}
 
     def flaky_backup(src, dst):
-        if Path(src) == rt_dir and Path(dst) == backup and attempts["backup"] < 2:
+        if (
+            is_same_file(Path(src), rt_dir)
+            and is_same_file(Path(dst), backup)
+            and attempts["backup"] < 2
+        ):
             attempts["backup"] += 1
             raise PermissionError("locked by antivirus")
         return real_replace(src, dst)
@@ -1237,7 +1242,7 @@ def test_promote_runtime_dir_retries_permission_error_and_restores_backup(
     (staging2 / "new.txt").write_text("new", encoding="utf-8")
 
     def always_fail_backup(src, dst):
-        if Path(src) == rt_dir2 and Path(dst) == backup2:
+        if is_same_file(Path(src), rt_dir2) and is_same_file(Path(dst), backup2):
             raise PermissionError("permanently locked")
         return real_replace(src, dst)
 
@@ -1258,9 +1263,13 @@ def test_promote_runtime_dir_retries_permission_error_and_restores_backup(
     rollback_attempts = {"n": 0}
 
     def fail_promote_flaky_rollback(src, dst):
-        if Path(src) == staging3 and Path(dst) == rt_dir3:
+        if is_same_file(Path(src), staging3) and is_same_file(Path(dst), rt_dir3):
             raise PermissionError("promote failed")
-        if Path(src) == backup3 and Path(dst) == rt_dir3 and rollback_attempts["n"] == 0:
+        if (
+            is_same_file(Path(src), backup3)
+            and is_same_file(Path(dst), rt_dir3)
+            and rollback_attempts["n"] == 0
+        ):
             rollback_attempts["n"] += 1
             raise PermissionError("transient rollback lock")
         return real_replace(src, dst)

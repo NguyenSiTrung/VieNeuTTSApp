@@ -256,7 +256,10 @@ def test_progress_callback_reports_file_fraction(tmp_path: Path) -> None:
 
 
 def test_subfolder_manifest_files_download_with_repo_root_local_dir(tmp_path: Path) -> None:
+    import os
+
     from vienetts_app.core.model_manager import ModelManager
+    from vienetts_app.core.paths import to_extended
 
     nested_content = b'{"model": "onnx"}'
     manifest = OfficialModelManifest(
@@ -300,7 +303,10 @@ def test_subfolder_manifest_files_download_with_repo_root_local_dir(tmp_path: Pa
     assert status.state == "ready"
     assert len(recorded_calls) == 1
     call = recorded_calls[0]
-    expected_local_dir = str(manager.root / ".staging" / "official-v1" / "backbone")
+    staging_backbone = manager.root / ".staging" / "official-v1" / "backbone"
+    expected_local_dir = (
+        str(to_extended(staging_backbone.resolve())) if os.name == "nt" else str(staging_backbone)
+    )
     assert call["local_dir"] == expected_local_dir
     assert call["filename"] == "onnx_int8/config.json"
 

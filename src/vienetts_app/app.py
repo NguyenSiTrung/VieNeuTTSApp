@@ -177,10 +177,13 @@ class FocusClearFilter(QObject):
         if event_type == QEvent.Type.MouseButtonPress:
             pos = event.position()
             self._handle_press(watched, pos)
-        elif event_type == QEvent.Type.TouchBegin:
-            if isinstance(event, QTouchEvent) and event.points():
-                pos = event.points()[0].position()
-                self._handle_press(watched, pos)
+        elif (
+            event_type == QEvent.Type.TouchBegin
+            and isinstance(event, QTouchEvent)
+            and event.points()
+        ):
+            pos = event.points()[0].position()
+            self._handle_press(watched, pos)
         return super().eventFilter(watched, event)
 
     def _handle_press(self, watched: QObject, win_pos: QPointF) -> None:

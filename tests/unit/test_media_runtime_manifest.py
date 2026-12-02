@@ -134,7 +134,8 @@ def test_render_publishes_only_locked_cells_and_refuses_drift(tmp_path) -> None:
     assert render.main([*args, "--downloads-base", BASE, "--check"]) == 0
     assert ai_models.load_media_runtime_manifest(out).cell("ffmpeg", "windows-x64").published
     out.write_text(
-        out.read_text(encoding="utf-8").replace('"published": true', '"published": false', 1)
+        out.read_text(encoding="utf-8").replace('"published": true', '"published": false', 1),
+        encoding="utf-8",
     )
     assert render.main([*args, "--downloads-base", BASE, "--check"]) == 1
 

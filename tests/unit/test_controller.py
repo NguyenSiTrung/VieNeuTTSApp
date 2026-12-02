@@ -4701,6 +4701,7 @@ class TestEngineProfiles:
         assert [entry["isActive"] for entry in controller.engineProfiles] == [
             False,
             False,
+            False,
             True,
         ]
         # The stored code survives the switch (""), but the EFFECTIVE language
@@ -7243,3 +7244,124 @@ class TestControllerPerfTask53:
         assert not any(e[0] in ("reset", "inserted", "removed") for e in events)
         assert model.get(base_row)["isActive"] is True
         assert model.rows() == list(controller.qwenModels)
+
+
+class TestVieneu386ControllerFeatures:
+    """AppController wiring for v3 Nano, featured/alias voices, and phoneme_dict."""
+
+    def test_switch_to_vieneu_nano_profile_and_catalog(
+        self, qcoreapp: Any, tmp_path: Path
+    ) -> None:
+        from vienetts_app.core.engine_profiles import VIENEU, VIENEU_NANO
+
+        built_kwargs: list[dict[str, Any]] = []
+
+        class RecordingEngine:
+            is_initialized = False
+
+            def __init__(self, **kw: Any) -> None:
+                built_kwargs.append(dict(kw))
+                self.phoneme_updates: list[dict[str, str]] = []
+
+            def set_phoneme_dict(self, mapping: dict[str, str]) -> None:
+                self.phoneme_updates.append(dict(mapping))
+
+            def close(self) -> None:
+                pass
+
+        controller = AppController(
+            data_dir=tmp_path,
+            engine_factory=RecordingEngine,
+            worker_factory=lambda eng, providers=None: FakeWorker(eng),
+            bg_runner=run_sync,
+            audio_probe=lambda: True,
+        )
+        # Turbo default catalog: 25 presets with 10 featured picks.
+        turbo_rows = [v for g in controller.voices for v in g["voices"]]
+        assert len(turbo_rows) == 25
+        assert sum(1 for v in turbo_rows if v.get("featured")) == 10
+        assert controller.engineProfileIsNano is False
+        assert controller.engineProfileIsQwen is False
+
+        assert controller.switchEngineProfile(VIENEU_NANO) is True
+        assert controller.engineProfile == VIENEU_NANO
+        assert controller.engineProfileIsNano is True
+        assert controller.engineProfileIsQwen is False
+        assert controller.engineDevice == "cpu"
+        assert controller.profileReady is True
+
+        # Nano catalog switches to the 11 Nano presets (no featured flags).
+        nano_rows = [v for g in controller.voices for v in g["voices"]]
+        assert len(nano_rows) == 11
+        assert all(not v.get("featured") for v in nano_rows)
+
+        # Submitting builds TTSEngine with mode="v3nano" and a VIENEU_NANO context.
+        ctx = controller.submission_context_for("Minh Quân")
+        assert ctx is not None
+        assert ctx.profile == VIENEU_NANO
+        assert ctx.generation.temperature is None
+
+        engine = controller._build_vieneu_engine()  # noqa: SLF001
+        assert built_kwargs[-1]["mode"] == "v3nano"
+        providers = controller._providers_for(engine)  # noqa: SLF001
+        assert providers is not None
+        assert providers.provider_for(ctx).profile == VIENEU_NANO
+
+        # Switching back to Turbo restores the 25-voice catalog.
+        assert controller.switchEngineProfile(VIENEU) is True
+        assert controller.engineProfileIsNano is False
+        assert len([v for g in controller.voices for v in g["voices"]]) == 25
+
+    def test_alias_resolution_and_phoneme_dict_crud(self, qcoreapp: Any, tmp_path: Path) -> None:
+        write_settings_file(tmp_path, default_voice="Minh Quân")
+        phoneme_updates: list[dict[str, str]] = []
+
+        class LiveEngine:
+            def set_phoneme_dict(self, mapping: dict[str, str]) -> None:
+                phoneme_updates.append(dict(mapping))
+
+            def close(self) -> None:
+                pass
+
+        controller = AppController(
+            data_dir=tmp_path,
+            engine_factory=lambda **kw: LiveEngine(),
+            worker_factory=lambda eng, providers=None: FakeWorker(eng),
+            bg_runner=run_sync,
+            audio_probe=lambda: True,
+        )
+        # Renamed preset alias resolves transparently to canonical name.
+        assert controller.defaultVoice == "Hải Đăng"
+        ctx_alias = controller.submission_context_for("Minh Quân Pro")
+        assert ctx_alias is not None and ctx_alias.voice_id == "Hải Đăng"
+
+        # Seed a live engine so we verify in-place phoneme_dict updates.
+        controller._engine = LiveEngine()  # noqa: SLF001
+        changed: list[int] = []
+        controller.phonemeDictChanged.connect(lambda: changed.append(controller.phonemeDictCount))
+
+        assert controller.setPhonemeEntry("", "bad") is False
+        assert controller.setPhonemeEntry("NVIDIA", "  ") is False
+        assert controller.setPhonemeEntry("NVIDIA", "ɛn vˈiː dˈiː ə") is True
+        assert controller.setPhonemeEntry("API", "eɪ piː aɪ") is True
+        assert controller.phonemeDictCount == 2
+        assert controller.phonemeDict == [
+            {"word": "API", "phonemes": "eɪ piː aɪ"},
+            {"word": "NVIDIA", "phonemes": "ɛn vˈiː dˈiː ə"},
+        ]
+        assert phoneme_updates[-1] == {"API": "eɪ piː aɪ", "NVIDIA": "ɛn vˈiː dˈiː ə"}
+
+        # Submission context snapshots the dictionary into GenerationSettings.
+        ctx = controller.submission_context_for("Hải Đăng")
+        assert ctx is not None
+        assert dict(ctx.generation.phoneme_dict) == {
+            "API": "eɪ piː aɪ",
+            "NVIDIA": "ɛn vˈiː dˈiː ə",
+        }
+
+        assert controller.removePhonemeEntry("API") is True
+        assert controller.phonemeDictCount == 1
+        assert controller.removePhonemeEntry("missing") is False
+        assert controller.clearPhonemeDict() is True
+        assert controller.phonemeDictCount == 0
+        assert changed == [1, 2, 1, 0]

@@ -4248,7 +4248,7 @@ class SubtitleController(QObject):
             self._set_ai_state(False, "", 1.0)
             add_voice = getattr(self._app, "addVoice", None)
             denoise = bool(
-                getattr(self._app, "activeProfile", "vieneu") == "vieneu"
+                getattr(self._app, "activeProfile", "vieneu") in ("vieneu", "vieneu_nano")
                 and getattr(self._app, "denoiseRef", True)
             )
             if callable(add_voice):

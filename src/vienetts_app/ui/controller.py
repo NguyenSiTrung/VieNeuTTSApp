@@ -176,9 +176,12 @@ from vienetts_app.core.engine import (
     EngineProviders,
     OrtTuning,
     TTSEngine,
+    VieNeuProvider,
+    featured_voice_ranks,
     is_models_missing,
     preset_voices,
     resolve_model_source,
+    resolve_voice_alias,
     saved_voice_names,
 )
 from vienetts_app.core.engine_profiles import EngineId
@@ -364,13 +367,16 @@ class ProfileReadiness:
 def resolve_profile_device(profile: EngineId, hardware: HardwareInfo, qwen_device: str) -> str:
     """The device ``profile`` will actually run on (truthful, best-effort).
 
-    VieNeu follows the same capability readout the Settings page shows (CUDA
-    only when torch/the managed runtime can serve it). Qwen honors its own
-    setting; ``auto`` resolves the way the model host picks — CUDA when the
-    runtime is usable, MPS on Apple silicon, else CPU. The host re-resolves at
-    load time, so this is the pre-load truth, not a promise.
+    VieNeu Turbo follows the same capability readout the Settings page shows
+    (CUDA only when torch/the managed runtime can serve it). VieNeu Nano is
+    CPU-only ONNX. Qwen honors its own setting; ``auto`` resolves the way the
+    model host picks — CUDA when the runtime is usable, MPS on Apple silicon,
+    else CPU. The host re-resolves at load time, so this is the pre-load
+    truth, not a promise.
     """
-    if profile != engine_profiles.VIENEU:
+    if profile == engine_profiles.VIENEU_NANO:
+        return "cpu"
+    if engine_profiles.is_qwen_profile(profile):
         if qwen_device != "auto":
             return qwen_device
         if hardware.kind == "nvidia" and hardware.torch_installed:
@@ -873,6 +879,7 @@ class AppController(QObject):
     precisionChanged = Signal()
     modelRepoChanged = Signal()
     defaultVoiceChanged = Signal()
+    phonemeDictChanged = Signal()
     outputDirChanged = Signal()
     exportFormatChanged = Signal()
     m4bBitrateChanged = Signal()
@@ -1314,13 +1321,18 @@ class AppController(QObject):
         # out to nvidia-smi, so it only runs on a background lane.
         self._hardware_status: HardwareInfo | None = None
         self._profile_generation = 0
-        self._profile_device = ""
-        self._profile_model_status = ProfileReadiness()
-        # The in-process VieNeu engine needs no managed runtime; only a Qwen
-        # profile can be "not ready" on this axis.
+        self._profile_device = "cpu" if self._active_profile == engine_profiles.VIENEU_NANO else ""
+        self._profile_model_status = (
+            ProfileReadiness(state="ready", ready=True)
+            if self._active_profile == engine_profiles.VIENEU_NANO
+            else ProfileReadiness()
+        )
+        # The in-process VieNeu engines (Turbo and Nano) need no managed
+        # runtime; only a Qwen profile can be "not ready" on this axis.
+        in_process_ready = engine_profiles.is_vieneu_profile(self._active_profile)
         self._profile_runtime_status = ProfileReadiness(
-            state="ready" if self._active_profile == engine_profiles.VIENEU else "checking",
-            ready=self._active_profile == engine_profiles.VIENEU,
+            state="ready" if in_process_ready else "checking",
+            ready=in_process_ready,
         )
         # Managed CUDA setup is deliberately construction-only: the factory
         # selects the platform manifest but never inspects disk, downloads, or
@@ -1482,14 +1494,22 @@ class AppController(QObject):
         catalog_fn: Callable[[], list[dict[str, str]]],
         saved_names_fn: Callable[[Any], list[str]],
         voices_dir: Path,
+        featured_ranks: Mapping[str, int] | None = None,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Build grouped VieNeu voices and VieNeu clone rows in one pass (off-thread safe)."""
-        grouped: dict[str, list[dict[str, str]]] = {region: [] for region, _ in _REGION_GROUPS}
+        grouped: dict[str, list[dict[str, Any]]] = {region: [] for region, _ in _REGION_GROUPS}
         grouped[FALLBACK_GROUP] = []
+        ranks = featured_ranks or {}
         for entry in catalog_fn():
             region = _parse_region(entry.get("description", ""))
             group = region if region in grouped else FALLBACK_GROUP
-            grouped[group].append({"id": entry["name"], "label": _display_label(entry, region)})
+            row: dict[str, Any] = {
+                "id": entry["name"],
+                "label": _display_label(entry, region),
+            }
+            if entry["name"] in ranks:
+                row["featured"] = True
+            grouped[group].append(row)
         # Each group carries a stable "id" (independent of the translated
         # label) — QML must never identity-match display strings.
         result = [
@@ -1514,14 +1534,34 @@ class AppController(QObject):
         clones = [{"id": name, "label": name, "transcript": ""} for name in cloned_names]
         return voices, clones
 
+    def _vieneu_catalog_helpers(
+        self, profile: EngineId
+    ) -> tuple[Callable[[], list[dict[str, str]]], Callable[[Any], list[str]], dict[str, int]]:
+        """Return ``(catalog_fn, saved_names_fn, featured_ranks)`` for ``profile``."""
+        if profile == engine_profiles.VIENEU_NANO:
+            catalog_fn = (
+                (lambda: preset_voices(mode="v3nano"))
+                if self._catalog_fn is preset_voices
+                else self._catalog_fn
+            )
+            saved_fn = (
+                (lambda d: saved_voice_names(d, mode="v3nano"))
+                if self._saved_names_fn is saved_voice_names
+                else self._saved_names_fn
+            )
+            return catalog_fn, saved_fn, {}
+        ranks = featured_voice_ranks(mode="v3turbo") if self._catalog_fn is preset_voices else {}
+        return self._catalog_fn, self._saved_names_fn, ranks
+
     def _build_voices(self) -> list[dict[str, Any]]:
-        voices, clones = self._build_voices_and_vieneu_clones(
-            self._catalog_fn, self._saved_names_fn, self._voices_dir
-        )
         active = getattr(self, "_active_profile", self._settings.engine_profile)
-        if active == engine_profiles.VIENEU:
+        catalog_fn, saved_fn, ranks = self._vieneu_catalog_helpers(active)
+        voices, clones = self._build_voices_and_vieneu_clones(
+            catalog_fn, saved_fn, self._voices_dir, featured_ranks=ranks
+        )
+        if engine_profiles.is_vieneu_profile(active):
             self._profile_clones_cache = clones
-            self._profile_clones_cache_profile = engine_profiles.VIENEU
+            self._profile_clones_cache_profile = active
             self._profile_clones_loading = False
         return voices
 
@@ -1628,7 +1668,7 @@ class AppController(QObject):
         self._profile_clones_cache = None
         self._profile_clones_cache_profile = ""
         self._voices = self._build_voices()
-        if self._active_profile != engine_profiles.VIENEU:
+        if not engine_profiles.is_vieneu_profile(self._active_profile):
             self._refresh_profile_clones_async(force=True, emit_on_inline=False)
         self.voicesChanged.emit()
         # The profile-scoped catalog moves with it: an enrollment lands in the
@@ -1939,6 +1979,11 @@ class AppController(QObject):
         """
         return engine_profiles.is_qwen_profile(self._active_profile)
 
+    @Property(bool, notify=engineProfileChanged)
+    def engineProfileIsNano(self) -> bool:
+        """True while VieNeu-TTS v3 Nano (CPU-only ONNX) is active."""
+        return self._active_profile == engine_profiles.VIENEU_NANO
+
     @Property(str, notify=synthesisLanguageChanged)
     def synthesisLanguage(self) -> str:
         """The language every submission snapshots (the RESOLVED code).
@@ -1998,10 +2043,16 @@ class AppController(QObject):
         """
         controls = set(engine_profiles.get_capabilities(self._active_profile).generation_controls)
         settings = self._settings
+        phonemes = (
+            tuple(settings.phoneme_dict.items())
+            if engine_profiles.is_vieneu_profile(self._active_profile) and settings.phoneme_dict
+            else ()
+        )
         return GenerationSettings(
             temperature=settings.temperature if "temperature" in controls else None,
             speed=settings.speed if "speed" in controls else None,
             silence_p=settings.silence_p if "silence_p" in controls else None,
+            phoneme_dict=phonemes,
         )
 
     def submission_context_for(self, voice: str, *, report: bool = True) -> SynthesisContext | None:
@@ -2117,7 +2168,13 @@ class AppController(QObject):
         clones alike — and never become context clone ids.
         """
         picked = str(voice or "").strip()
-        if not picked or not engine_profiles.is_qwen_profile(self._active_profile):
+        if not picked:
+            return picked, ""
+        if not engine_profiles.is_qwen_profile(self._active_profile):
+            if self._active_profile == engine_profiles.VIENEU and self._catalog_fn is preset_voices:
+                clone_ids = {row["id"] for row in self._profile_clone_rows()}
+                if picked not in clone_ids:
+                    picked = resolve_voice_alias(picked, mode="v3turbo")
             return picked, ""
         caps = engine_profiles.get_capabilities(self._active_profile)
         if not caps.supports_cloning:
@@ -2229,13 +2286,13 @@ class AppController(QObject):
         self._profile_clones_loading = True
         data_dir = self._data_dir
         voices_dir = self._voices_dir
-        saved_names_fn = self._saved_names_fn
+        _cat, saved_names_fn, _ranks = self._vieneu_catalog_helpers(profile)
         store_snapshot = self._clone_store
         store_factory = self._clone_store_factory
         inline = True
 
         def work() -> tuple[Any | None, list[dict[str, Any]]]:
-            if profile == engine_profiles.VIENEU:
+            if engine_profiles.is_vieneu_profile(profile):
                 rows = [
                     {"id": name, "label": name, "transcript": ""}
                     for name in saved_names_fn(voices_dir)
@@ -2255,7 +2312,7 @@ class AppController(QObject):
             if self._shutting_down or profile != self._active_profile:
                 return
             store, rows = _unwrap_bg_result(result)
-            if profile != engine_profiles.VIENEU and store is not None:
+            if not engine_profiles.is_vieneu_profile(profile) and store is not None:
                 self._clone_store = store
             previous = (
                 self._profile_clones_cache
@@ -2415,6 +2472,12 @@ class AppController(QObject):
             # in-process runtime is ready by construction.
             self._publish_profile_runtime(ProfileReadiness(state="ready", ready=True))
             self._publish_profile_model(_readiness_from(self._model_status))
+        elif profile == engine_profiles.VIENEU_NANO:
+            # v3 Nano runs in-process on CPU ONNX and fetches from Hugging Face
+            # cache on demand, independent of the Turbo managed baseline.
+            self._publish_profile_runtime(ProfileReadiness(state="ready", ready=True))
+            self._publish_profile_model(ProfileReadiness(state="ready", ready=True))
+            self._publish_profile_device("cpu", generation)
         # A Qwen profile's device + model + runtime readiness IS the Qwen card
         # state, so one inspection feeds both views.
         self._start_qwen_inspection(profile=profile, generation=generation)
@@ -2484,6 +2547,10 @@ class AppController(QObject):
             # published status stays truthful across the switch; the profile
             # view is seeded from it instead of blanking to "checking".
             self._profile_model_status = _readiness_from(self._model_status)
+            self._profile_runtime_status = ProfileReadiness(state="ready", ready=True)
+        elif self._active_profile == engine_profiles.VIENEU_NANO:
+            self._profile_device = "cpu"
+            self._profile_model_status = ProfileReadiness(state="ready", ready=True)
             self._profile_runtime_status = ProfileReadiness(state="ready", ready=True)
         else:
             self._profile_model_status = ProfileReadiness()
@@ -4186,7 +4253,7 @@ class AppController(QObject):
             if self._shutting_down:
                 return
             self._publish_qwen_runtime(readiness)
-            if self._active_profile != engine_profiles.VIENEU:
+            if engine_profiles.is_qwen_profile(self._active_profile):
                 # The engine's runtime location may have changed under it.
                 self.refreshProfileState()
 
@@ -4255,7 +4322,7 @@ class AppController(QObject):
                 return
             self._qwen_operation = None
             self._publish_qwen_runtime(readiness)
-            if self._active_profile != engine_profiles.VIENEU:
+            if engine_profiles.is_qwen_profile(self._active_profile):
                 self.refreshProfileState()
 
         def on_error(exc: BaseException) -> None:
@@ -8325,7 +8392,17 @@ class AppController(QObject):
         return self._worker
 
     def _build_vieneu_engine(self) -> Any:
-        """The in-process VieNeu engine, built with the CURRENT settings."""
+        """The in-process VieNeu engine (v3 Turbo or v3 Nano), with CURRENT settings."""
+        phonemes = self._settings.phoneme_dict
+        if self._active_profile == engine_profiles.VIENEU_NANO:
+            nano_kwargs: dict[str, Any] = {
+                "mode": "v3nano",
+                "voices_dir": self._voices_dir,
+                **self._ort_engine_kwargs(),
+            }
+            if phonemes:
+                nano_kwargs["phoneme_dict"] = phonemes
+            return self._engine_factory(**nano_kwargs)
         # Engine is built with the CURRENT settings — an engine-affecting
         # change already retired the previous instance, so this construction
         # always reflects what the settings name.
@@ -8362,6 +8439,9 @@ class AppController(QObject):
             engine_backend = backend
             cuda_runtime = managed_cuda if backend == "torch" else None
             driver_state = None
+        extra: dict[str, Any] = {}
+        if phonemes:
+            extra["phoneme_dict"] = phonemes
         return self._engine_factory(
             backend=engine_backend,
             precision=self._settings.precision,
@@ -8371,6 +8451,7 @@ class AppController(QObject):
             cuda_runtime=cuda_runtime,
             cuda_driver_state=driver_state,
             **self._ort_engine_kwargs(),
+            **extra,
         )
 
     def _ort_engine_kwargs(self) -> dict[str, Any]:
@@ -8562,13 +8643,18 @@ class AppController(QObject):
         """The worker's provider set for the ACTIVE profile.
 
         ``None`` keeps the worker's own single-engine default: the in-process
-        VieNeu engine serves every job, which is the posture the app has always
-        had. A Qwen profile gets an explicit set holding exactly ONE provider —
-        the app never keeps two model stacks resident — and that provider is
-        also the default (prewarm target, context-less legacy jobs).
+        VieNeu Turbo engine serves every job, which is the posture the app has
+        always had. VieNeu Nano and Qwen profiles get an explicit set holding
+        exactly ONE provider — the app never keeps two model stacks resident —
+        and that provider is also the default (prewarm target, legacy jobs).
         """
-        if not engine_profiles.is_qwen_profile(self._active_profile):
+        if self._active_profile == engine_profiles.VIENEU:
             return None
+        if self._active_profile == engine_profiles.VIENEU_NANO:
+            provider = VieNeuProvider(engine, profile=engine_profiles.VIENEU_NANO)
+            return EngineProviders(
+                by_profile={engine_profiles.VIENEU_NANO: provider}, default=provider
+            )
         from vienetts_app.core.qwen_engine import QwenEngineProvider  # noqa: PLC0415 - lazy seam
 
         provider = QwenEngineProvider(engine, clone_store=self._clone_store_instance())
@@ -9032,8 +9118,7 @@ class AppController(QObject):
         # Enroll/remove completion: rebuild voices + active clone catalog off the GUI thread.
         profile = self._active_profile
         voices_dir = self._voices_dir
-        catalog_fn = self._catalog_fn
-        saved_names_fn = self._saved_names_fn
+        catalog_fn, saved_names_fn, featured_ranks = self._vieneu_catalog_helpers(profile)
         store_snapshot = self._clone_store
         store_factory = self._clone_store_factory
         self._profile_clones_generation += 1
@@ -9043,9 +9128,9 @@ class AppController(QObject):
 
         def refresh_work() -> tuple[list[dict[str, Any]], Any | None, list[dict[str, Any]] | None]:
             voices, vieneu_clones = AppController._build_voices_and_vieneu_clones(
-                catalog_fn, saved_names_fn, voices_dir
+                catalog_fn, saved_names_fn, voices_dir, featured_ranks=featured_ranks
             )
-            if profile == engine_profiles.VIENEU:
+            if engine_profiles.is_vieneu_profile(profile):
                 return voices, None, vieneu_clones
             try:
                 store = store_snapshot if store_snapshot is not None else store_factory(data_dir)
@@ -9069,7 +9154,7 @@ class AppController(QObject):
                 clones_generation == self._profile_clones_generation
                 and profile == self._active_profile
             ):
-                if profile != engine_profiles.VIENEU and store is not None:
+                if not engine_profiles.is_vieneu_profile(profile) and store is not None:
                     self._clone_store = store
                 self._profile_clones_cache = list(clones) if clones is not None else None
                 self._profile_clones_cache_profile = profile if clones is not None else ""
@@ -9263,7 +9348,10 @@ class AppController(QObject):
 
     @Property(str, notify=defaultVoiceChanged)
     def defaultVoice(self) -> str:
-        return self._settings.default_voice
+        value = self._settings.default_voice
+        if self._active_profile == engine_profiles.VIENEU and self._catalog_fn is preset_voices:
+            return resolve_voice_alias(value, mode="v3turbo")
+        return value
 
     @defaultVoice.setter
     def defaultVoice(self, value: str) -> None:
@@ -9271,6 +9359,64 @@ class AppController(QObject):
             self._set_error(self.tr("defaultVoice phải là chuỗi ký tự không trống."))
             return
         self._set_setting("default_voice", value)
+
+    @Property("QVariantList", notify=phonemeDictChanged)
+    def phonemeDict(self) -> list[dict[str, str]]:
+        """User pronunciation overrides (word -> IPA phonemes) sorted by word."""
+        return [
+            {"word": word, "phonemes": phonemes}
+            for word, phonemes in sorted(self._settings.phoneme_dict.items())
+        ]
+
+    @Property(int, notify=phonemeDictChanged)
+    def phonemeDictCount(self) -> int:
+        return len(self._settings.phoneme_dict)
+
+    def _apply_phoneme_dict(self, updated: dict[str, str]) -> bool:
+        previous = self._settings
+        try:
+            candidate = replace(self._settings, phoneme_dict=updated)
+            save_settings(candidate, self._data_dir)
+        except (OSError, ValueError, TypeError) as exc:
+            self._settings = previous
+            self._set_error(self.tr("Không thể lưu từ điển phát âm: {}").format(exc))
+            return False
+        self._settings = candidate
+        setter = getattr(self._engine, "set_phoneme_dict", None)
+        if callable(setter):
+            with contextlib.suppress(Exception):
+                setter(candidate.phoneme_dict)
+        self._set_error("")
+        self.phonemeDictChanged.emit()
+        return True
+
+    @Slot(str, str, result=bool)
+    def setPhonemeEntry(self, word: str, phonemes: str) -> bool:
+        """Add or update one pronunciation override in the VieNeu dictionary."""
+        clean_word = str(word or "").strip()
+        clean_phonemes = str(phonemes or "").strip()
+        if not clean_word or not clean_phonemes:
+            self._set_error(self.tr("Cần nhập cả từ gốc và phiên âm IPA."))
+            return False
+        updated = dict(self._settings.phoneme_dict)
+        updated[clean_word] = clean_phonemes
+        return self._apply_phoneme_dict(updated)
+
+    @Slot(str, result=bool)
+    def removePhonemeEntry(self, word: str) -> bool:
+        """Remove one word from the pronunciation dictionary."""
+        clean_word = str(word or "").strip()
+        if clean_word not in self._settings.phoneme_dict:
+            return False
+        updated = {k: v for k, v in self._settings.phoneme_dict.items() if k != clean_word}
+        return self._apply_phoneme_dict(updated)
+
+    @Slot(result=bool)
+    def clearPhonemeDict(self) -> bool:
+        """Clear all custom pronunciation overrides."""
+        if not self._settings.phoneme_dict:
+            return True
+        return self._apply_phoneme_dict({})
 
     @Property(str, notify=outputDirChanged)
     def outputDir(self) -> str:

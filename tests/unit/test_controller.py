@@ -7249,9 +7249,7 @@ class TestControllerPerfTask53:
 class TestVieneu386ControllerFeatures:
     """AppController wiring for v3 Nano, featured/alias voices, and phoneme_dict."""
 
-    def test_switch_to_vieneu_nano_profile_and_catalog(
-        self, qcoreapp: Any, tmp_path: Path
-    ) -> None:
+    def test_switch_to_vieneu_nano_profile_and_catalog(self, qcoreapp: Any, tmp_path: Path) -> None:
         from vienetts_app.core.engine_profiles import VIENEU, VIENEU_NANO
 
         built_kwargs: list[dict[str, Any]] = []

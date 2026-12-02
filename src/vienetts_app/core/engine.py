@@ -411,9 +411,7 @@ def _sdk_stream_chunk_frames(tts: Any, chunk_frames: int | None) -> Iterator[Non
 
 
 @contextlib.contextmanager
-def _nano_phoneme_dict_scope(
-    mode: str, phoneme_dict: Mapping[str, str] | None
-) -> Iterator[None]:
+def _nano_phoneme_dict_scope(mode: str, phoneme_dict: Mapping[str, str] | None) -> Iterator[None]:
     """Apply ``phoneme_dict`` during ``v3nano`` synthesis (single-owner worker).
 
     ``vieneu 3.8.6`` forwards ``phoneme_dict`` natively in ``v3turbo``, while
@@ -570,9 +568,7 @@ def _read_voices_json(path: Path) -> dict[str, dict[str, Any]]:
     return _cached_presets(str(path), stat.st_mtime_ns, stat.st_size)
 
 
-def preset_voices(
-    asset_path: Path | None = None, *, mode: str = "v3turbo"
-) -> list[dict[str, str]]:
+def preset_voices(asset_path: Path | None = None, *, mode: str = "v3turbo") -> list[dict[str, str]]:
     """Return the SDK preset catalog WITHOUT initializing any model (FR-3.1).
 
     Reads the vieneu 3.8.6 asset JSON (``voices_v3_turbo.json`` or
@@ -627,9 +623,7 @@ def voice_aliases(asset_path: Path | None = None, *, mode: str = "v3turbo") -> d
     return aliases
 
 
-def resolve_voice_alias(
-    name: str, asset_path: Path | None = None, *, mode: str = "v3turbo"
-) -> str:
+def resolve_voice_alias(name: str, asset_path: Path | None = None, *, mode: str = "v3turbo") -> str:
     """Resolve a renamed SDK preset alias (e.g. ``"Minh Quân"`` → ``"Hải Đăng"``)."""
     if not name:
         return name
@@ -765,9 +759,7 @@ class TTSEngine:
         """Update default pronunciation overrides used when a call gives none."""
         self._phoneme_dict = check_phoneme_dict(phoneme_dict) if phoneme_dict else {}
 
-    def _effective_phoneme_dict(
-        self, override: Mapping[str, str] | None
-    ) -> dict[str, str] | None:
+    def _effective_phoneme_dict(self, override: Mapping[str, str] | None) -> dict[str, str] | None:
         if override is not None:
             cleaned = check_phoneme_dict(override)
             return cleaned or None

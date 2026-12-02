@@ -1058,7 +1058,7 @@ ComboBox {
                                             text: qsTr("★ Nổi bật")
                                             color: Theme.accent
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXs
                                             font.weight: Theme.fontWeightBold
                                         }
                                     }

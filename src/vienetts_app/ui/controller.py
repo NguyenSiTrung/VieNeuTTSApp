@@ -1913,7 +1913,9 @@ class AppController(QObject):
                 return str(Path(root, OFFICIAL_MODEL_FORMAT).resolve())
             except Exception:  # noqa: BLE001
                 return str(Path(root))
-        return str(Path(self._data_dir, "models", "official-v1").resolve())
+        from vienetts_app.core.official_model_manifest import OFFICIAL_MODEL_FORMAT
+
+        return str(Path(self._data_dir, "models", OFFICIAL_MODEL_FORMAT).resolve())
 
     # ── engine profiles (Task 5.1) ───────────────────────────────────────────
 

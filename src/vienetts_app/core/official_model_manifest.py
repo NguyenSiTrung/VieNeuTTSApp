@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-OFFICIAL_MODEL_FORMAT = "official-v1"
+OFFICIAL_MODEL_FORMAT = "official-v2"
 
 RepoKey = Literal["backbone", "codec"]
 
@@ -48,7 +48,7 @@ class OfficialModelManifest:
 OFFICIAL_MODEL_MANIFEST = OfficialModelManifest(
     format_version=OFFICIAL_MODEL_FORMAT,
     backbone_repo="pnnbao-ump/VieNeu-TTS-v3-Turbo",
-    backbone_revision="2da0efab622a1722125991736524f080b751ef5b",
+    backbone_revision="61b85e3d937fbbacb387714180e8182823512523",
     codec_repo="OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX",
     codec_revision="ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
     files=(
@@ -86,31 +86,31 @@ OFFICIAL_MODEL_MANIFEST = OfficialModelManifest(
             "backbone",
             "onnx_int8/vieneu_acoustic_cached.onnx",
             7207223,
-            "8f2d7306a35c6128793838f39c4c2da2c176e243bd63f0963c56bbf0376c3939",
+            "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
         ),
         ModelFile(
             "backbone",
             "onnx_int8/vieneu_backbone_shared.data",
             103891968,
-            "429bfddd585b7a1907c7c9c944b3d91bc4da8b91f1f9982353351357140fd08f",
+            "bb683925f7c8d826fadca4f8a0252ae4d5fc5b7837c14f6857e18f4c6666588d",
         ),
         ModelFile(
             "backbone",
             "onnx_int8/vieneu_prefill.onnx",
             1090823,
-            "bc45488bd7802cd0e5d65cc427e9124e1a15b8b7e9fd86d37a3d16f1e847de4d",
+            "c6a80dabf67c820de798f8deb7d4e0f37d81b5d76e33fbe20ab5a67f2d371f4e",
         ),
         ModelFile(
             "backbone",
             "onnx_int8/vieneu_decode_step.onnx",
             1062040,
-            "8346ce8fefa3635a2dcd29b6f8a5cb23c7acfd5da9dfad54090b0f9b797c4b5a",
+            "2c5b30bd8ccb751c58d651f44c074df10c4113efd08719adaa8e3dec6a6ce2ca",
         ),
         ModelFile(
             "backbone",
             "onnx_int8/vieneu_v3_heads.npz",
             52219622,
-            "19ee6dd56530d7842c81fbd855f3d89440e2c3121e11f7e6ced447a559da585a",
+            "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e",
         ),
         ModelFile(
             "codec",

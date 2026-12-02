@@ -1783,11 +1783,37 @@ class TestEngineHardening:
 
         assert engine.cancel("job-gen1") is True
         run.assert_finished()
+        assert isinstance(run.error, QwenEngineCancelled)
         assert wait_calls == [("job-gen1", gen1)]
         assert all(gen == gen1 for gen in abort_calls)
         assert engine._generation > gen1
         assert engine.is_initialized is True
         assert pid_alive(host_pid(tmp_path)) is True
+
+        # Direct stale-generation guard: a waiter holding gen1's generation cannot
+        # consume from the respawned generation's inbox even under rapid close+init.
+        gen2 = engine._generation
+        gen2_inbox = engine._inbox
+        engine.close()
+        engine.initialize()
+        assert engine._inbox is not gen2_inbox
+        with pytest.raises(QwenEngineError, match="closed"):
+            engine._take(0.5, gen2, "synthesizing", job="late-gen2")
+        # Stress the concurrent StreamRun + close + initialize race across iterations.
+        for idx in range(5):
+            sub_dir = tmp_path / f"stress-{idx}"
+            stress_engine = start_engine(engines, sub_dir, "slow_cancel", cancel_timeout=0.2)
+            stress_run = StreamRun(stress_engine, f"s-job-{idx}")
+            wait_for(
+                lambda sd=sub_dir: bool(received(sd, "synthesize")),
+                what=f"s-job-{idx} to reach host",
+            )
+            stress_engine.close()
+            stress_engine._command = fake_host(sub_dir, "ok")
+            stress_engine.initialize()
+            stress_run.assert_finished()
+            assert isinstance(stress_run.error, QwenEngineCancelled)
+            assert stress_engine.is_initialized is True
 
     def test_darwin_physical_ram_bytes_uses_sysctlbyname_with_cli_fallback(
         self, monkeypatch

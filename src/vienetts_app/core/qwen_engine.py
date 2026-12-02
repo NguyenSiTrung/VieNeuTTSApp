@@ -1247,6 +1247,7 @@ class QwenEngine:
 
     def _spawn(self) -> None:
         with self._settled:
+            old_inbox = self._inbox
             self._session = SessionState("parent")
             self._stderr.clear()
             self._ready = False
@@ -1254,9 +1255,14 @@ class QwenEngine:
             self._last_frame_ns = time.monotonic()
             self._live_jobs.clear()
             self._cancelling.clear()
-            self._drain_inbox()
+            # Swap to a fresh inbox instead of draining the previous one: an active
+            # consumer from the previous generation may not have woken up to pop its
+            # _HostClosed sentinel yet, and draining or sharing the queue would let it
+            # steal the new generation's hello frame.
+            self._inbox = queue.Queue()
             self._generation += 1
             generation = self._generation
+            old_inbox.put(_HostClosed("the Qwen model host was replaced"))
             self._settled.notify_all()
         command = list(self._command) if self._command is not None else self._host_command()
         environment = self._host_environment()
@@ -1484,6 +1490,14 @@ class QwenEngine:
 
     def _take(self, timeout: float, generation: int, what: str, job: str = "") -> Frame:
         """Wait for the next host frame, or fail the host and raise."""
+        with self._settled:
+            if generation != self._generation:
+                if job and (job in self._force_cancelled or self._cancel_requests.get(job)):
+                    raise QwenEngineCancelled(f"the Qwen model host was stopped while {what}")
+                raise QwenEngineError(
+                    f"the Qwen model host was closed ({what}){self._tail_suffix()}"
+                )
+            inbox = self._inbox
         deadline = time.monotonic() + timeout
         while True:
             remaining = deadline - time.monotonic()
@@ -1493,7 +1507,7 @@ class QwenEngine:
                     f"the Qwen model host timed out after {timeout:.1f}s while {what}"
                 )
             try:
-                item = self._inbox.get(timeout=remaining)
+                item = inbox.get(timeout=remaining)
             except queue.Empty:
                 continue
             if isinstance(item, _HostClosed):

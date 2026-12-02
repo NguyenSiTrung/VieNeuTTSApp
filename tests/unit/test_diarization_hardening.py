@@ -131,8 +131,10 @@ def test_missing_turns_file_means_no_speech_not_failure(tmp_path: Path) -> None:
 
 
 def test_nemotron_progress_is_relayed_in_monotonic_steps(tmp_path: Path) -> None:
-    # Parsed: percent, "[i/n]" and "chunk i of n" lines on both pipes, with
+    # Parsed: percent, "[i/n]" and "chunk i of n" lines across both pipes, with
     # noise lines (and a lower, out-of-order value) that must not move the bar.
+    # Keep the monotonic >=10-step ramp on one pipe (stdout) so OS reader-thread
+    # scheduling between stdout and stderr cannot drop intermediate steps.
     _install_fake_cli(
         tmp_path,
         "#!/usr/bin/env python3\n"
@@ -140,11 +142,13 @@ def test_nemotron_progress_is_relayed_in_monotonic_steps(tmp_path: Path) -> None
         "from pathlib import Path\n"
         "args = sys.argv[1:]\n"
         "print('loading model with 16 threads', flush=True)\n"
-        "for i in range(1, 9):\n"
+        "for i in range(1, 4):\n"
+        "    print(f'[{i}/20] window', file=sys.stderr, flush=True)\n"
+        "for i in range(4, 10):\n"
         "    print(f'diarize: {i * 5}%', flush=True)\n"
         "    print('frame 2024/10/29 noise', flush=True)\n"
-        "for i in range(9, 15):\n"
-        "    print(f'[{i}/20] window', file=sys.stderr, flush=True)\n"
+        "for i in range(10, 15):\n"
+        "    print(f'[{i}/20] window', flush=True)\n"
         "print('diarize: 3%', flush=True)\n"
         "for i in range(15, 21):\n"
         "    print(f'chunk {i} of 20 done', flush=True)\n"
@@ -167,11 +171,14 @@ def test_nemotron_progress_is_relayed_in_monotonic_steps(tmp_path: Path) -> None
     assert seen[-1] == 1.0
     assert max(seen[:-1]) <= 0.95, seen
 
-    # A model that fails after reporting progress: the acoustic fallback
+    # A model that fails after reporting stderr progress: the acoustic fallback
     # resumes from there instead of moving the bar back.
     _install_fake_cli(
         tmp_path,
-        "#!/usr/bin/env python3\nimport sys\nprint('60%', flush=True)\nsys.exit(3)\n",
+        "#!/usr/bin/env python3\n"
+        "import sys\n"
+        "print('60%', file=sys.stderr, flush=True)\n"
+        "sys.exit(3)\n",
     )
     fallback: list[float] = []
     diarize_cues(
@@ -181,6 +188,7 @@ def test_nemotron_progress_is_relayed_in_monotonic_steps(tmp_path: Path) -> None
         data_dir=tmp_path,
         progress_cb=fallback.append,
     )
+    assert any(0.55 <= p < 1.0 for p in fallback), fallback
     assert fallback == sorted(fallback), fallback
     assert fallback[-1] == 1.0
 

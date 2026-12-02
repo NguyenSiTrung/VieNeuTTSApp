@@ -1,0 +1,60 @@
+# VieNeu-TTS upstream update monitor.
+#
+# Checks weekly (Mondays 09:00 UTC) and on manual dispatch whether upstream has
+# published a newer:
+#   - `vieneu` Python SDK version on PyPI (vs pyproject.toml)
+#   - `pnnbao-ump/VieNeu-TTS-v3-Turbo` commit / `onnx_int8` weights on HF
+#     (vs src/vienetts_app/core/official_model_manifest.py)
+#   - `pnnbao-ump/VieNeu-TTS-v3-Nano` revision on HF
+#     (vs src/vienetts_app/core/engine_profiles.py)
+#   - `OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX` revision on HF
+#     (vs src/vienetts_app/core/official_model_manifest.py)
+#
+# Maintains ONE open tracking issue labeled `upstream-update`: creates it when
+# an update appears, edits + comments if an even newer upstream state arrives
+# while it is still open, and skips silently when nothing changed. Never edits
+# pinned files automatically.
+
+name: VieNeu upstream update check
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Mondays 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check upstream and log the planned issue action without creating or editing GitHub issues"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vieneu-upstream-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check VieNeu SDK & HF models
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check upstream versions and sync tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          set -euo pipefail
+          args=(--sync-issue --summary-file "$GITHUB_STEP_SUMMARY")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python3 scripts/check_vieneu_upstream.py "${args[@]}"

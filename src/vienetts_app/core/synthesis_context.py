@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -72,6 +73,59 @@ def check_silence_p(value: object, *, allow_none: bool) -> float | None:
     return float(value)
 
 
+def sanitize_phoneme_dict(value: object) -> dict[str, str]:
+    """Best-effort clean of a stored ``phoneme_dict`` mapping (never raises).
+
+    Keeps non-blank string word → phoneme entries, stripped and sorted by key.
+    Invalid shapes or entries are dropped so a hand-edited settings file never
+    resets the whole profile.
+    """
+    if not isinstance(value, Mapping):
+        return {}
+    cleaned: dict[str, str] = {}
+    for raw_word, raw_phonemes in value.items():
+        if not isinstance(raw_word, str) or not isinstance(raw_phonemes, str):
+            continue
+        word = raw_word.strip()
+        phonemes = raw_phonemes.strip()
+        if word and phonemes:
+            cleaned[word] = phonemes
+    return dict(sorted(cleaned.items()))
+
+
+def check_phoneme_dict(value: object) -> dict[str, str]:
+    """Validate ``phoneme_dict`` strictly; return a sorted dict of stripped pairs."""
+    if value is None:
+        return {}
+    if isinstance(value, Mapping):
+        items = list(value.items())
+    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
+        items = []
+        for entry in value:
+            if (
+                not isinstance(entry, Sequence)
+                or isinstance(entry, (str, bytes, bytearray))
+                or len(entry) != 2
+            ):
+                raise ValueError("phoneme_dict sequence entries must be (word, phonemes) pairs")
+            items.append((entry[0], entry[1]))
+    else:
+        raise ValueError("phoneme_dict must be a mapping of word to phonemes")
+    normalized: dict[str, str] = {}
+    for raw_word, raw_phonemes in items:
+        if not isinstance(raw_word, str) or not raw_word.strip():
+            raise ValueError("phoneme_dict keys must be non-empty strings")
+        if not isinstance(raw_phonemes, str) or not raw_phonemes.strip():
+            raise ValueError(f"phoneme_dict[{raw_word!r}] phonemes must be a non-empty string")
+        normalized[raw_word.strip()] = raw_phonemes.strip()
+    return dict(sorted(normalized.items()))
+
+
+def normalize_phoneme_pairs(value: object) -> tuple[tuple[str, str], ...]:
+    """Strict canonical ``((word, phonemes), ...)`` tuple for frozen dataclasses."""
+    return tuple(check_phoneme_dict(value).items())
+
+
 @dataclass(frozen=True)
 class GenerationSettings:
     """Generation parameters that change the rendered waveform.
@@ -84,19 +138,24 @@ class GenerationSettings:
     temperature: float | None = None
     speed: float | None = None
     silence_p: float | None = None
+    phoneme_dict: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         check_temperature(self.temperature, allow_none=True)
         check_speed(self.speed, allow_none=True)
         check_silence_p(self.silence_p, allow_none=True)
+        object.__setattr__(self, "phoneme_dict", normalize_phoneme_pairs(self.phoneme_dict))
 
     def payload(self) -> dict[str, Any]:
         """Deterministic mapping for fingerprints and provenance records."""
-        return {
+        data: dict[str, Any] = {
             "temperature": self.temperature,
             "speed": self.speed,
             "silenceP": self.silence_p,
         }
+        if self.phoneme_dict:
+            data["phonemeDict"] = dict(self.phoneme_dict)
+        return data
 
 
 @dataclass(frozen=True)
@@ -332,6 +391,7 @@ def context_from_payload(payload: Any) -> SynthesisContext | None:
                 temperature=generation.get("temperature"),
                 speed=generation.get("speed"),
                 silence_p=generation.get("silenceP"),
+                phoneme_dict=tuple(sanitize_phoneme_dict(generation.get("phonemeDict")).items()),
             ),
             **variant_keys,
         )

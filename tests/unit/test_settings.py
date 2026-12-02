@@ -858,3 +858,33 @@ class TestM4bBitrate:
             assert clamped.default_voice == "Minh Đức", bad
             assert clamped.output_dir == "/tmp/keep", bad
             assert any("m4b_bitrate" in r.message for r in caplog.records), bad
+
+    def test_phoneme_dict_round_trip_and_clamping(self, tmp_path: Path, caplog) -> None:
+        settings = Settings(phoneme_dict={"NVIDIA": "ɛn vˈiː dˈiː ə", "API": "eɪ piː aɪ"})
+        save_settings(settings, data_dir=tmp_path)
+        loaded = load_settings(data_dir=tmp_path)
+        assert loaded.phoneme_dict == {"API": "eɪ piː aɪ", "NVIDIA": "ɛn vˈiː dˈiː ə"}
+
+        # Malformed entries clamp cleanly without discarding other settings.
+        (tmp_path / "settings.json").write_text(
+            json.dumps(
+                {
+                    "phoneme_dict": {"  GPU  ": " dʒiː piː juː ", "": "bad", "num": 42},
+                    "default_voice": "Hải Đăng",
+                }
+            ),
+            encoding="utf-8",
+        )
+        with caplog.at_level(logging.WARNING):
+            clamped = load_settings(data_dir=tmp_path)
+        assert clamped.phoneme_dict == {"GPU": "dʒiː piː juː"}
+        assert clamped.default_voice == "Hải Đăng"
+
+        # Non-mapping phoneme_dict degrades to {} without resetting settings.
+        (tmp_path / "settings.json").write_text(
+            json.dumps({"phoneme_dict": ["bad"], "theme": "dark"}),
+            encoding="utf-8",
+        )
+        clamped_bad = load_settings(data_dir=tmp_path)
+        assert clamped_bad.phoneme_dict == {}
+        assert clamped_bad.theme == "dark"

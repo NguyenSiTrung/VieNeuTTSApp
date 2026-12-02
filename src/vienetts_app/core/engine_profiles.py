@@ -21,18 +21,22 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-EngineId = Literal["vieneu", "qwen_custom_0_6b", "qwen_base_0_6b"]
+EngineId = Literal["vieneu", "vieneu_nano", "qwen_custom_0_6b", "qwen_base_0_6b"]
 
 VIENEU: EngineId = "vieneu"
+VIENEU_NANO: EngineId = "vieneu_nano"
 QWEN_CUSTOM: EngineId = "qwen_custom_0_6b"
 QWEN_BASE: EngineId = "qwen_base_0_6b"
 
 APP_SAMPLE_RATE = 48_000
+NANO_SOURCE_RATE = 24_000
 QWEN_SOURCE_RATE = 24_000
 
 # Pinned from the Phase 0 evidence (docs/performance/qwen-runtime-compatibility.md).
 QWEN_CUSTOM_REVISION = "85e237c12c027371202489a0ec509ded67b5e4b5"
 QWEN_BASE_REVISION = "5d83992436eae1d760afd27aff78a71d676296fc"
+# Pinned HF revision for pnnbao-ump/VieNeu-TTS-v3-Nano (vieneu 3.8.6).
+VIENEU_NANO_REVISION = "aba295eb96a6fa6003ebe417cc1f2802a7adc1dc"
 
 VoicesSource = Literal["vieneu_catalog", "pinned", "enrollment_only"]
 CloneRequirement = Literal["reference_clip", "transcript", "consent"]
@@ -183,6 +187,28 @@ _CAPABILITIES: dict[str, EngineCapabilities] = {
         streaming_granularity="sdk_chunk",
         is_default=True,
     ),
+    VIENEU_NANO: EngineCapabilities(
+        profile=VIENEU_NANO,
+        label="VieNeu-TTS v3 Nano (CPU)",
+        model_repo="pnnbao-ump/VieNeu-TTS-v3-Nano",
+        model_revision=VIENEU_NANO_REVISION,
+        languages=_VIENEU_LANGUAGES,
+        voices=(),
+        voices_source="vieneu_catalog",
+        supports_cloning=True,
+        clone_requirements=("reference_clip", "consent"),
+        supports_preset_voices=True,
+        supports_instruction=False,
+        supports_emotion_tags=True,
+        # Flow-matching model: no autoregressive temperature knob.
+        generation_controls=("speed", "silence_p"),
+        source_sample_rate=NANO_SOURCE_RATE,
+        output_sample_rate=APP_SAMPLE_RATE,
+        runtime="vieneu_worker",
+        devices=("cpu",),
+        streaming_granularity="segment",
+        is_default=False,
+    ),
     QWEN_CUSTOM: EngineCapabilities(
         profile=QWEN_CUSTOM,
         label="Qwen3-TTS CustomVoice 0.6B",
@@ -229,12 +255,13 @@ _CAPABILITIES: dict[str, EngineCapabilities] = {
     ),
 }
 
+_VIENEU_PROFILES = (VIENEU, VIENEU_NANO)
 _QWEN_PROFILES = (QWEN_CUSTOM, QWEN_BASE)
 
 
 def list_profiles() -> tuple[EngineId, ...]:
     """Stable profile IDs in display order (default first)."""
-    return (VIENEU, QWEN_CUSTOM, QWEN_BASE)
+    return (VIENEU, VIENEU_NANO, QWEN_CUSTOM, QWEN_BASE)
 
 
 def default_profile() -> EngineId:
@@ -250,6 +277,11 @@ def get_capabilities(profile: EngineId) -> EngineCapabilities:
         raise EngineProfileError(
             f"unknown engine profile {profile!r} — choose one of: {', '.join(list_profiles())}"
         ) from None
+
+
+def is_vieneu_profile(profile: EngineId) -> bool:
+    get_capabilities(profile)
+    return profile in _VIENEU_PROFILES
 
 
 def is_qwen_profile(profile: EngineId) -> bool:
@@ -347,7 +379,7 @@ def validate_selection(
                     "for Vietnamese synthesis"
                 ) from None
             raise
-    elif caps.profile != VIENEU:
+    elif not is_vieneu_profile(caps.profile):
         raise EngineProfileError(
             f"{caps.label} needs an explicit synthesis language — "
             f"choose one of: {', '.join(option.code for option in caps.languages)}"

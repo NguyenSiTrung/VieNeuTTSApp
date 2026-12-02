@@ -30,6 +30,23 @@ class TestCapabilityCatalog:
         assert base.clone_requirements == ("reference_clip", "transcript", "consent")
         assert base.voices == ()
 
+        nano = ep.get_capabilities(ep.VIENEU_NANO)
+        assert ep.is_vieneu_profile(ep.VIENEU) is True
+        assert ep.is_vieneu_profile(ep.VIENEU_NANO) is True
+        assert ep.is_vieneu_profile(ep.QWEN_CUSTOM) is False
+        assert ep.is_qwen_profile(ep.VIENEU_NANO) is False
+        assert nano.devices == ("cpu",)
+        assert nano.runtime == "vieneu_worker"
+        assert nano.source_sample_rate == ep.NANO_SOURCE_RATE == 24_000
+        assert nano.output_sample_rate == ep.APP_SAMPLE_RATE == 48_000
+        assert nano.voices_source == "vieneu_catalog"
+        assert nano.supports_cloning is True
+        assert nano.supports_emotion_tags is True
+        assert "temperature" not in nano.generation_controls
+        assert ep.validate_selection(ep.VIENEU_NANO, voice_id="Minh Quân").profile == ep.VIENEU_NANO
+        assert ep.model_tag(ep.VIENEU_NANO) == ep.VIENEU_NANO_REVISION
+        assert ep.runtime_key(ep.VIENEU_NANO) == ""
+
 
 class TestUnknownProfile:
     def test_unknown_profile_names_the_choices(self) -> None:

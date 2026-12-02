@@ -20,7 +20,7 @@ from pathlib import Path
 
 import platformdirs
 
-from vienetts_app.core.models import Settings, sanitize_recent_voices
+from vienetts_app.core.models import Settings, sanitize_phoneme_dict, sanitize_recent_voices
 
 logger = logging.getLogger(__name__)
 
@@ -286,6 +286,17 @@ def _clamp_recent_voices(data: dict) -> dict:
     return {**data, "recent_voices": cleaned}
 
 
+def _clamp_phoneme_dict(data: dict) -> dict:
+    """Clean ``phoneme_dict`` in place of failing the whole settings file."""
+    if "phoneme_dict" not in data:
+        return data
+    raw = data["phoneme_dict"]
+    cleaned = sanitize_phoneme_dict(raw)
+    if raw != cleaned:
+        logger.warning("Cleaning invalid phoneme_dict entries")
+    return {**data, "phoneme_dict": cleaned}
+
+
 def _read_settings_text(path: Path) -> str:
     """Read ``path`` with bounded retries for transient Windows sharing locks."""
     for attempt in range(_LOAD_RETRY_ATTEMPTS):
@@ -318,7 +329,7 @@ def load_settings(data_dir: Path | None = None) -> Settings:
         data = json.loads(raw_text)
         if not isinstance(data, dict):
             raise TypeError(f"expected a JSON object, got {type(data).__name__}")
-        return Settings(**_clamp_recent_voices(_clamp_engine_fields(data)))
+        return Settings(**_clamp_phoneme_dict(_clamp_recent_voices(_clamp_engine_fields(data))))
     except OSError as exc:
         logger.warning("Could not read settings file %s (%s); using defaults", path, exc)
         return Settings()

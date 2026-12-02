@@ -146,6 +146,24 @@ class TestPayloadRoundTrip:
         assert context is not None
         assert context.generation == GenerationSettings(speed=1.5)
 
+        with_ph = context_for(
+            ep.VIENEU,
+            voice_id="Hải Đăng",
+            generation=GenerationSettings(temperature=0.6, phoneme_dict={"NVIDIA": "en vi di a"}),
+        )
+        without_ph = context_for(
+            ep.VIENEU,
+            voice_id="Hải Đăng",
+            generation=GenerationSettings(temperature=0.6),
+        )
+        assert "phonemeDict" not in without_ph.fingerprint_payload()["generation"]
+        assert with_ph.fingerprint_payload()["generation"]["phonemeDict"] == {
+            "NVIDIA": "en vi di a"
+        }
+        assert with_ph.fingerprint() != without_ph.fingerprint()
+        roundtrip = context_from_payload(json.loads(json.dumps(with_ph.fingerprint_payload())))
+        assert roundtrip == with_ph
+
     @pytest.mark.parametrize(
         "payload",
         [

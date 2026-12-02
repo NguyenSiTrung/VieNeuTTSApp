@@ -15,6 +15,9 @@ from vienetts_app.core.synthesis_context import (
     SynthesisContext,
 )
 from vienetts_app.core.synthesis_context import (
+    check_phoneme_dict as _check_phoneme_dict,
+)
+from vienetts_app.core.synthesis_context import (
     check_silence_p as _check_silence_p,
 )
 from vienetts_app.core.synthesis_context import (
@@ -22,6 +25,12 @@ from vienetts_app.core.synthesis_context import (
 )
 from vienetts_app.core.synthesis_context import (
     check_temperature as _check_temperature,
+)
+from vienetts_app.core.synthesis_context import (
+    normalize_phoneme_pairs as _normalize_phoneme_pairs,
+)
+from vienetts_app.core.synthesis_context import (
+    sanitize_phoneme_dict as sanitize_phoneme_dict,  # re-exported for settings.py
 )
 
 Backend = Literal["auto", "onnx", "torch"]
@@ -232,6 +241,9 @@ class Settings:
     # switch back finds that profile's own recents; readers still filter
     # against the active profile's catalog (a deleted clone just disappears).
     recent_voices: RecentVoices = dataclass_field(default_factory=dict)
+    # Custom word -> IPA phoneme overrides passed to VieNeu's phonemizer
+    # (vieneu 3.8.6 #207). Stored sorted; ignored by non-VieNeu profiles.
+    phoneme_dict: dict[str, str] = dataclass_field(default_factory=dict)
     # AI Subtitle / Video Dubbing settings (ASR, Diarization, LLM Provider).
     asr_backend: str = "auto"
     # Catalog id of the Q5_0 large-v3-turbo GGUF (ggml-large-v3-turbo-q5_0.bin); a
@@ -310,6 +322,7 @@ class Settings:
         if not isinstance(self.window_maximized, bool):
             raise ValueError("window_maximized must be a bool")
         self.recent_voices = _check_recent_voices(self.recent_voices)
+        self.phoneme_dict = _check_phoneme_dict(self.phoneme_dict)
         _check_choice("asr_backend", self.asr_backend, _ASR_BACKENDS)
         _check_choice("asr_device", self.asr_device, _ASR_DEVICES)
         if (
@@ -380,6 +393,7 @@ class TTSRequest:
     # present, the profile/language/voice/clone must be self-consistent and
     # must not contradict the request's own voice/ref_audio fields.
     context: SynthesisContext | None = None
+    phoneme_dict: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.text, str) or not self.text.strip():
@@ -394,6 +408,7 @@ class TTSRequest:
         _check_temperature(self.temperature, allow_none=True)
         _check_speed(self.speed, allow_none=True)
         _check_silence_p(self.silence_p, allow_none=True)
+        object.__setattr__(self, "phoneme_dict", _normalize_phoneme_pairs(self.phoneme_dict))
         if self.job_id is not None:
             if not isinstance(self.job_id, str):
                 raise TypeError("job_id must be a string or None")

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from vienetts_app.core.engine_profiles import QWEN_BASE, QWEN_CUSTOM, VIENEU
+from vienetts_app.core.engine_profiles import QWEN_BASE, QWEN_CUSTOM, VIENEU, VIENEU_NANO
 from vienetts_app.core.qwen_protocol import MAX_TEXT_CHARS
 from vienetts_app.core.text_segmentation import (
     PROGRESSIVE_FIRST_CHARS,
     PROGRESSIVE_SECOND_CHARS,
+    VIENEU_NANO_MAX_CHARS,
     segment_limit_for,
     split_text_for_profile,
     split_text_for_streaming,
@@ -138,8 +139,9 @@ class TestSegmentLimits:
             assert max(len(segment) for segment in segments) <= MAX_TEXT_CHARS
             assert "".join(segments) == text
 
-        for profile in (VIENEU, QWEN_CUSTOM, QWEN_BASE):
+        for profile in (VIENEU, VIENEU_NANO, QWEN_CUSTOM, QWEN_BASE):
             assert segment_limit_for(profile) <= MAX_TEXT_CHARS
+        assert segment_limit_for(VIENEU_NANO) == VIENEU_NANO_MAX_CHARS == 140
 
 
 class TestArgumentValidation:

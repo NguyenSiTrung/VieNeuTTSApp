@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-from vienetts_app.core.engine_profiles import EngineId, get_capabilities
+from vienetts_app.core.engine_profiles import VIENEU_NANO, EngineId, get_capabilities
 from vienetts_app.core.qwen_protocol import MAX_TEXT_CHARS
 
 # App-level segment cap for long-text STREAMING synthesis (FR-4.6d).
@@ -49,6 +49,10 @@ from vienetts_app.core.qwen_protocol import MAX_TEXT_CHARS
 # §18 measured a ~2.5 GB plateau when one infer_stream call covers a whole
 # document; budget < 2 GB).
 DEFAULT_MAX_CHARS = 512
+
+# VieNeu-TTS v3 Nano was trained on clips <= 15 s (vieneu/v3nano.py uses
+# max_chars=140 so flow-matching targets stay within the training window).
+VIENEU_NANO_MAX_CHARS = 140
 
 # Qwen segments are dispatched as one IPC frame each; the same 512-char cap
 # keeps progress granularity and per-segment memory in the same range as
@@ -115,11 +119,14 @@ def uses_cjk_boundaries(language: str, text: str = "") -> bool:
 def segment_limit_for(profile: EngineId) -> int:
     """Largest segment ``profile`` may synthesize in one engine call.
 
-    VieNeu is bounded by the ONNX arena cap; a Qwen segment additionally has to
-    fit one ``synthesize`` frame, so the cap is clamped to the protocol bound
-    (:data:`MAX_TEXT_CHARS`) rather than trusted to be smaller.
+    VieNeu Turbo is bounded by the ONNX arena cap; VieNeu Nano keeps chunks
+    within its 15 s training window (140 chars); a Qwen segment additionally
+    has to fit one ``synthesize`` frame, so the cap is clamped to the protocol
+    bound (:data:`MAX_TEXT_CHARS`) rather than trusted to be smaller.
     """
     capabilities = get_capabilities(profile)
+    if profile == VIENEU_NANO:
+        return VIENEU_NANO_MAX_CHARS
     if capabilities.runtime == "qwen_host":
         return min(QWEN_MAX_CHARS, MAX_TEXT_CHARS)
     return DEFAULT_MAX_CHARS

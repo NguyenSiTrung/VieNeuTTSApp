@@ -2,6 +2,7 @@
 
 > Documenting the **existing** stack from `PROJECT_PLAN.md` (brownfield).
 > No proposed changes — verified against the plan.
+<!-- refreshed 2026-12-02: full refresh (`5918b24..1146d26`, 8 commits, bead-driven `VieNeuTTSApp-gsns` + `VieNeuTTSApp-12xk`). Upgraded `vieneu` `3.3.0` -> **`3.8.6`** in `pyproject.toml`/`uv.lock` (transitive stray `perth==1.0.0` removed, `sea-g2p>=0.9.1`); bumped `core/official_model_manifest.py` `OFFICIAL_MODEL_FORMAT` `official-v1` -> **`official-v2`** (`pnnbao-ump/VieNeu-TTS-v3-Turbo` @ `61b85e3d937fbbacb387714180e8182823512523`, 5 refreshed `onnx_int8/*` digests; `denoiser.onnx`, `speaker_encoder.onnx`, and `MOSS-Audio-Tokenizer-Nano-ONNX` @ `ceff0d07` unchanged); added 4th engine profile `vieneu_nano` (`VieNeu-TTS v3 Nano (CPU)`, `pnnbao-ump/VieNeu-TTS-v3-Nano` @ `aba295eb96a6fa6003ebe417cc1f2802a7adc1dc`, 24 kHz -> 48 kHz `StreamingResampler`, 140-char `VIENEU_NANO_MAX_CHARS`, 11 presets, isolated `voices_nano.json`); expanded VieNeu Turbo catalog to 25 presets with 10 `featured` ranks, transparent `voice_aliases`, `strip_encoder_pad_frame` clone sanitization, CUDA fused-scheduler `_sdk_stream_chunk_frames` seam, and `phoneme_dict` IPA overrides (`Settings`/`GenerationSettings`/`SynthesisContext`/`TTSEngine`/`SettingsVoice.qml`); added 8th GitHub workflow `.github/workflows/vieneu-upstream-update.yml` (weekly Monday 09:00 UTC + `workflow_dispatch` with `dry_run`) backed by pure-stdlib `scripts/check_vieneu_upstream.py` + `tests/unit/test_check_vieneu_upstream.py`. Live gates verified: suite 1723 collected / 1704 selected (19 benchmark deselected; `-m "not slow"` -> 1688, `-m "not slow and not benchmark"` -> 1669), `tests/unit/test_packaging_i18n.py` 4/4 passed, `ruff check .` + `ruff format --check .` green (213 files), i18n 1321/1321 finished (0 unfinished, 0 obsolete/vanished), 19 archived tracks. -->
 <!-- refreshed 2026-09-10: no pyproject/uv.lock dep drift (vieneu 3.3.0, PySide6 6.11.2, app v0.1.14); v0.1.9 -cuda bundles withdrawn in v0.1.11 for managed CUDA runtime; MP3 export via libsndfile (no new dep); benchmark marker exclusion; release notes v0.1.1–v0.1.14 -->
 <!-- refreshed 2026-09-10 (2): CI now main-pushes + PRs only (feature-branch pushes excluded); v0.1.14 pro-audio Studio deck; Paragraph tab document/queue mode split; Settings engine/CUDA/model-source card split; test items 872 collected / 860 selected (12 benchmark deselected) -->
 <!-- refreshed 2026-09-14: no pyproject/uv.lock dep drift (vieneu 3.3.0, PySide6 6.11.2, app v0.1.14); SRT dub/transcript studio added (stdlib-only .srt parse + in-app WSOLA rate fit — no new direct dep); Paragraph tab gains a third "Phụ đề (SRT)" mode; test items 1036 collected / 1024 selected (12 benchmark deselected) -->
@@ -33,20 +34,39 @@
 - Single-process app; inference runs in a dedicated worker `QThread`.
 
 ## TTS Engine
-- `vieneu==3.3.0` — torch-free ONNX Runtime on CPU (int8 backbone by
-  default); optional CUDA via `torch`/`torchaudio`.
-- Model: `pnnbao-ump/VieNeu-TTS-v3-Turbo` (48 kHz, vi + en
-  code-switching), installed on demand. Backbone repo is configurable
+- `vieneu==3.8.6` (upgraded from `3.3.0` on 2026-12-02, bead `VieNeuTTSApp-gsns`;
+  transitive stray `perth==1.0.0` removed, `sea-g2p>=0.9.1`) — torch-free ONNX
+  Runtime on CPU (int8 backbone by default); optional CUDA via
+  `torch`/`torchaudio` (with fused-scheduler `_sdk_stream_chunk_frames` stream
+  seam). Supports custom IPA `phoneme_dict` overrides (native kwarg in Turbo,
+  `_nano_phoneme_dict_scope` in Nano; omitted from `GenerationSettings` payload
+  when empty so existing cache/Studio fingerprints stay unchanged),
+  `strip_encoder_pad_frame` sanitization on restored voice clones, 25 Turbo
+  presets (`voices_v3_turbo.json`) with `featured` ranking and `voice_aliases`
+  (`Minh Quân` / `Minh Quân Pro` → `Hải Đăng`, `Anh Khôi` → `Thiện Minh`,
+  `Mạnh Dũng` → `Quốc Tuấn`).
+- Default model (`vieneu` profile): `pnnbao-ump/VieNeu-TTS-v3-Turbo` (48 kHz,
+  vi + en code-switching), installed on demand. Backbone repo is configurable
   (2026-09-02): a Settings field overrides `TTSEngine`'s backbone repo
   (empty = official); `scripts/fetch_models.py --backbone owner/repo`
   fetches and manifests a custom repo for fully-offline use. Since
   2026-09-03 `scripts/fetch_models.py` derives repos, revisions, and file
-  lists from `core/official_model_manifest.py`, and first-run install goes
-  through `core/model_manager.py` (SHA-256-pinned official CPU baseline
-  ~330 MB backbone + codec, staging-only install, atomic promote, resume,
-  free-space preflight, Windows MAX_PATH/long-path handling) — weights are
-  NOT frozen into the build by design; offline `backbone/`+`codec/` pack
-  import via Settings.
+  lists from `core/official_model_manifest.py` (`OFFICIAL_MODEL_FORMAT =
+  "official-v2"`, backbone pinned at `61b85e3d937fbbacb387714180e8182823512523`
+  with 5 refreshed `onnx_int8/*` digests; `denoiser.onnx`, `speaker_encoder.onnx`,
+  and `OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX` @ `ceff0d07` unchanged),
+  and first-run install goes through `core/model_manager.py` (SHA-256-pinned
+  official CPU baseline ~330 MB backbone + codec, staging-only install, atomic
+  promote, resume, free-space preflight, Windows MAX_PATH/long-path handling) —
+  weights are NOT frozen into the build by design; offline `backbone/`+`codec/`
+  pack import via Settings.
+- Lightweight CPU profile (`vieneu_nano`, added 2026-12-02 in
+  `VieNeuTTSApp-gsns`): `pnnbao-ump/VieNeu-TTS-v3-Nano` pinned at
+  `aba295eb96a6fa6003ebe417cc1f2802a7adc1dc` (`core/engine_profiles.py`),
+  in-process CPU-only ONNX (`mode="v3nano"`), 11 presets (`voices_v3_nano.json`),
+  140-char `VIENEU_NANO_MAX_CHARS` segmentation, incremental 24 kHz → 48 kHz
+  resampling via `StreamingResampler` (`NANO_SOURCE_RATE` → `APP_SAMPLE_RATE`),
+  and isolated clone persistence (`voices_nano.json`).
 
 ## GPU Dependency (optional)
 - `torch==2.8.0` + `torchaudio==2.8.0` (cu128), CUDA >= 12.0 (the cu128 wheels
@@ -70,8 +90,9 @@
 
 ## Optional Qwen Engines (managed, isolated — track `qwen_multiengine_20260920`)
 
-Two opt-in engine profiles beside VieNeu (`core/engine_profiles.py` is the
-capability table: `vieneu` | `qwen_custom_0_6b` | `qwen_base_0_6b`, each with
+Two opt-in engine profiles beside the two in-process VieNeu profiles
+(`core/engine_profiles.py` is the 4-profile capability table: `vieneu` |
+`vieneu_nano` | `qwen_custom_0_6b` | `qwen_base_0_6b`, each with
 its voices/languages/devices/cloning requirements):
 
 - **Model + runtime are installs, not dependencies.** The Qwen stack
@@ -667,12 +688,29 @@ an explicit stored choice is never overridden):
     + `qwenModelsModel` `DictListModel`, and QML lazy `AppButton` Canvases,
     virtualized `StudioTab` `ListView`, single-Canvas `StudioTimeline`, and
     lazy `SubtitleVideoPreview` `MediaPlayer`.
-  - Current live gate (`69644bf`, 2026-11-27): 1709 collected / 1690 selected
-    (19 benchmark deselected; `-m "not slow"` → 1674, `-m "not slow and not
-    benchmark"` → 1655); `pytest -m benchmark` 19/19 passed; `pytest -n 4`
-    1679 passed / 5 skipped / 0 regressions; `ruff check .` + `ruff format
-    --check .` green (211 files); i18n 1303/1303 finished (0 unfinished); 19
-    archived tracks.
+  - **Post-v0.4.0 VieNeu 3.8.6 & upstream monitor (2026-12-02, bead-driven):**
+    - Epic `VieNeuTTSApp-gsns` (`53bc7fb..f0e4a93`): upgraded `vieneu`
+      `3.3.0` → `3.8.6`, refreshed `core/official_model_manifest.py` to
+      `official-v2` (`61b85e3d`), added `vieneu_nano` CPU profile (`v3-Nano`
+      @ `aba295eb`, 24 kHz → 48 kHz `StreamingResampler`, 140-char segments,
+      11 presets, isolated `voices_nano.json`), expanded Turbo catalog to 25
+      presets with 10 `featured` badges (`Theme.fontSizeXs` floor) and alias
+      resolution, added `strip_encoder_pad_frame` clone sanitization, CUDA
+      fused-scheduler seam, and end-to-end IPA `phoneme_dict` controls
+      (`SettingsVoice.qml`), and synced `vienetts_en.{ts,qm}` (1321/1321).
+    - Feature `VieNeuTTSApp-12xk` (`7161a3c`): added 8th GitHub workflow
+      `.github/workflows/vieneu-upstream-update.yml` (Mondays 09:00 UTC +
+      `workflow_dispatch` with `dry_run`, least-privilege `contents: read` +
+      `issues: write`) backed by pure-stdlib `scripts/check_vieneu_upstream.py`
+      and `tests/unit/test_check_vieneu_upstream.py` to check PyPI `vieneu`
+      and HF Turbo/Nano/MOSS revisions and maintain one deduplicated
+      `upstream-update` tracking issue.
+  - Current live gate (`1146d26`, 2026-12-02): 1723 collected / 1704 selected
+    (19 benchmark deselected; `-m "not slow"` → 1688, `-m "not slow and not
+    benchmark"` → 1669); `tests/unit/test_packaging_i18n.py` 4/4 passed;
+    `ruff check .` + `ruff format --check .` green (213 files); i18n 1321/1321
+    finished (0 unfinished, 0 obsolete/vanished); 8 workflows under
+    `.github/workflows/`; 19 archived tracks.
 - **Not yet:** frozen-in model weights (by design — on-demand verified
   baseline instead), signing/notarization (macOS build
   is ad-hoc codesigned — no Apple Developer ID), `.msi`/`.deb`/AppImage

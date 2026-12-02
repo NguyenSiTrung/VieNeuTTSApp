@@ -1,89 +1,83 @@
 {
-  "timestamp": "2026-11-30T03:27:00Z",
+  "timestamp": "2026-12-02T06:27:00Z",
   "scope": "all",
-  "drift": "0 COMMITS SINCE LAST REFRESH (`9e51400`, 2026-11-27); PRE-EXISTING DOC DRIFT CLEANED & 2 PATTERNS CONSOLIDATED — zero dependency, workflow, track, or Beads delta (`pyproject.toml`/`uv.lock` untouched, app v0.4.0, 19 archived tracks, `conductor/tracks/` empty). Fixed 4 pre-existing stale doc statements (`product-guidelines.md` restored `test_packaging_i18n.py` gate, `code_styleguides/python.md` 100-char ruff config + double quotes + release gate, `code_styleguides/pyside6.md` optional Qwen framed-IPC host, and `product.md` / `tech-stack.md` CreateTab/TransportDock/SubtitlesTab superseding removed ParagraphTab/ModeTabs/SynthesisBar), elevated 2 consolidated bullets to `patterns.md` (272 -> 274, 0 duplicates), and tightened `beads_drift` status breakdown.",
-  "commits_since_last_refresh": "none (`HEAD` is `9e51400 conductor(refresh): Sync context with codebase`, 0 commits since 2026-11-27 refresh; working tree clean)",
+  "drift": "8 COMMITS SINCE LAST REFRESH (`5918b24..1146d26`, 2026-11-30 -> 2026-12-02; bead-driven `VieNeuTTSApp-gsns` + `VieNeuTTSApp-12xk`): upgraded `vieneu` `3.3.0` -> `3.8.6` (`pyproject.toml`/`uv.lock`, transitive stray `perth==1.0.0` removed, `sea-g2p>=0.9.1`), bumped `core/official_model_manifest.py` `official-v1` -> `official-v2` (`pnnbao-ump/VieNeu-TTS-v3-Turbo` @ `61b85e3d`, 5 refreshed `onnx_int8/*` SHA-256s), added 4th engine profile `vieneu_nano` (`VieNeu-TTS v3 Nano (CPU)` @ `aba295eb`, 24 kHz -> 48 kHz `StreamingResampler`, 140-char segments, 11 presets, isolated `voices_nano.json`), expanded Turbo catalog 20 -> 25 presets with 10 `featured` badges (`Theme.fontSizeXs` floor) & alias resolution, added `strip_encoder_pad_frame` clone sanitization, CUDA fused-scheduler stream seam, and end-to-end IPA `phoneme_dict` controls (`SettingsVoice.qml`), synced i18n (`1303 -> 1321` finished), and added 8th GitHub workflow `.github/workflows/vieneu-upstream-update.yml` backed by pure-stdlib `scripts/check_vieneu_upstream.py` + unit tests.",
+  "commits_since_last_refresh": "8 commits (`5918b24..1146d26`: `53bc7fb`, `93e379c`, `22e8f84`, `2f25db9`, `f17615d`, `f0e4a93`, `7161a3c`, `1146d26`)",
   "changes": [
     {
-      "file": "conductor/product-guidelines.md",
+      "file": "conductor/tech-stack.md",
       "updates": [
-        "replaced stale '(the i18n pytest guard was removed in the 2026-10-28 test-suite diet)' note with the restored `tests/unit/test_packaging_i18n.py` catalog/QTranslator/frozen-bundle gate (`d73b232`)",
-        "added 2026-11-30 refresh marker"
-      ]
-    },
-    {
-      "file": "conductor/code_styleguides/python.md",
-      "updates": [
-        "aligned line-length rule (88 -> 100 chars) and quote/gate wording with `pyproject.toml` `[tool.ruff]` and the local + release-workflow gate",
-        "added 2026-11-30 refresh marker"
-      ]
-    },
-    {
-      "file": "conductor/code_styleguides/pyside6.md",
-      "updates": [
-        "clarified single-process default for VieNeu vs isolated framed-IPC model-host subprocess (`core/qwen_protocol.py`) for optional Qwen 0.6B profiles",
-        "added 2026-11-30 refresh marker"
+        "added 2026-12-02 top refresh marker covering `vieneu==3.8.6`, `official-v2`, `vieneu_nano`, `phoneme_dict`, 8th GitHub workflow, and live gates",
+        "updated `TTS Engine` section for `vieneu==3.8.6`, `official-v2` (`61b85e3d`), 25 Turbo presets / `featured` / `voice_aliases`, `strip_encoder_pad_frame`, CUDA stream seam, `phoneme_dict`, and the new `vieneu_nano` (`aba295eb`, 24 kHz -> 48 kHz, 11 presets, `voices_nano.json`) CPU profile",
+        "updated `Optional Qwen Engines` capability table reference from 3 -> 4 profiles (`vieneu` | `vieneu_nano` | `qwen_custom_0_6b` | `qwen_base_0_6b`)",
+        "added Post-v0.4.0 `VieNeuTTSApp-gsns` + `VieNeuTTSApp-12xk` summary and live gate counts (`1146d26`, 1723/1704 tests, 213 ruff files, 1321/1321 i18n, 8 workflows)"
       ]
     },
     {
       "file": "conductor/product.md",
       "updates": [
-        "updated Core Feature #2 present-tense Paragraph-tab description to reflect `CreateTab.qml` (`Compose | Document | Multiple files` + `TransportDock` / `CreateInspector`) and top-level `SubtitlesTab.qml`",
-        "updated Implementation Status header to 2026-11-30 and added 2026-11-30 refresh marker with live gate verification and clarified Beads status counts"
-      ]
-    },
-    {
-      "file": "conductor/tech-stack.md",
-      "updates": [
-        "updated `File Import` section to replace stale present-tense `ParagraphTab` / `ModeTabs` / `SynthesisBar` wording with `CreateTab.qml` (`AppSegmented` + `TransportDock`) and top-level `SubtitlesTab.qml`",
-        "added 2026-11-30 top refresh marker with re-verified live gates"
+        "updated `Initial Concept`, Core Feature #1, Feature #12, and Feature #15 for 4 engine profiles (`vieneu` v3 Turbo + `vieneu_nano` v3 Nano CPU + 2 Qwen 0.6B profiles), 25 Turbo / 11 Nano presets with `★ Nổi bật` / `★ Featured` badges & alias resolution, and IPA `phoneme_dict` controls in `SettingsVoice.qml`",
+        "updated `Implementation Status` header to 2026-12-02 with `VieNeuTTSApp-gsns` + `VieNeuTTSApp-12xk` details, live suite/lint/i18n figures, and appended 2026-12-02 refresh marker"
       ]
     },
     {
       "file": "conductor/workflow.md",
       "updates": [
-        "added 2026-11-30 top refresh marker confirming zero CI/gate/policy drift and re-verified live collection, ruff, and i18n gates"
+        "added 2026-12-02 top refresh marker documenting 8th workflow `.github/workflows/vieneu-upstream-update.yml` and live verification gates",
+        "appended 2026-12-02 +14/+14 suite history entry (1723 collected / 1704 selected) and added scheduled non-blocking upstream monitor note under Testing"
       ]
     },
     {
       "file": "conductor/patterns.md",
       "updates": [
-        "added cross-track Gotcha for `.absolute()` file paths when spawning native CLIs in a non-default `cwd` (`dub_asr_diar_hardening_20261029` + `audit_hardening_perf_20261127` Task 4.4)",
-        "added Testing gotcha for offscreen `window.requestActivate()` before `forceActiveFocus()` and binding QML counts directly to `DictListModel.count` (`audit_hardening_perf_20261127` Phase 6)",
-        "updated `Last refreshed` footer (272 -> 274 bullets, 0 duplicates)"
+        "updated `Tiered pytest runs`, `vieneu preset catalog is model-free` (25 Turbo / 11 Nano presets), and `Suite size is a MOVING number` to live 2026-12-02 state",
+        "elevated 3 project-wide patterns from `VieNeuTTSApp-gsns` and `VieNeuTTSApp-12xk` (+2 Architecture: dual-profile `vieneu_nano`/optional `phoneme_dict` fingerprinting & stdlib upstream drift monitor with HTML-marker single-issue dedup; +1 Gotcha: `recentVoices` strict schema / `VieNeuProvider` subclass profile default / `Theme.fontSizeXs` 12 px floor)",
+        "updated `Last refreshed` footer (274 -> 277 bullets, 0 duplicates)"
       ]
     },
     {
       "file": "conductor/tracks.md",
       "updates": [
-        "no change needed — `conductor/tracks/` is absent and all 19 completed tracks are archived under `conductor/archive/` and listed in `tracks.md`"
+        "no change needed — `conductor/tracks/` is empty and all 19 completed tracks remain archived under `conductor/archive/` and listed in `tracks.md`"
+      ]
+    },
+    {
+      "file": "conductor/product-guidelines.md",
+      "updates": [
+        "no change needed — verified accurate against current codebase"
+      ]
+    },
+    {
+      "file": "conductor/code_styleguides/*.md",
+      "updates": [
+        "no change needed — verified accurate against current codebase"
       ]
     }
   ],
   "verification": {
-    "collect_only": "1709 collected / 1690 selected (19 benchmark deselected) — unchanged from 2026-11-27",
-    "collect_slow": "-m 'not slow' -> 1674 / 1709 (35 deselected)",
-    "collect_slow_no_bench": "-m 'not slow and not benchmark' -> 1655 / 1709 (54 deselected)",
-    "i18n_gate": "QT_QPA_PLATFORM=offscreen .venv/bin/pytest tests/unit/test_packaging_i18n.py -q -> 4 passed in 1.08s",
-    "ruff": "ruff check . -> All checks passed!; ruff format --check . -> 211 files already formatted",
-    "i18n": "vienetts_en.ts -> 1303 messages, 0 unfinished, 0 obsolete/vanished",
-    "deps": "pyproject.toml / uv.lock untouched since 9e51400 (app version 0.4.0, Python >=3.10,<3.14, 8 direct deps)",
-    "workflows": "7 workflows under .github/workflows/ unchanged since 9e51400",
-    "tracks": "conductor/tracks/ absent; conductor/archive/ holds 19 track dirs, all 19 documented in conductor/tracks.md"
+    "collect_only": "1723 collected / 1704 selected (19 benchmark deselected) — +14/+14 since 2026-11-30",
+    "collect_slow": "-m 'not slow' -> 1688 / 1723 (35 deselected)",
+    "collect_slow_no_bench": "-m 'not slow and not benchmark' -> 1669 / 1723 (54 deselected)",
+    "i18n_gate": "QT_QPA_PLATFORM=offscreen .venv/bin/pytest tests/unit/test_packaging_i18n.py -q -> 4 passed in 0.76s",
+    "ruff": "ruff check . -> All checks passed!; ruff format --check . -> 213 files already formatted",
+    "i18n": "vienetts_en.ts -> 1321 messages, 0 unfinished, 0 obsolete/vanished (+18 since 2026-11-30)",
+    "deps": "pyproject.toml / uv.lock updated in `53bc7fb`: `vieneu==3.8.6` (was `3.3.0`; transitive stray `perth==1.0.0` removed, `sea-g2p>=0.9.1`); app version 0.4.0, Python >=3.10,<3.14, 8 direct deps",
+    "workflows": "8 workflows under .github/workflows/ (+1: `vieneu-upstream-update.yml` added in `7161a3c`)",
+    "tracks": "conductor/tracks/ empty; conductor/archive/ holds 19 track dirs, all 19 documented in conductor/tracks.md"
   },
   "learnings_consolidation": {
     "tracks_scanned": 19,
     "new_tracks_since_last_refresh": [],
-    "patterns_before": 272,
-    "new_patterns_added_since_last_refresh": 2,
+    "patterns_before": 274,
+    "new_patterns_added_since_last_refresh": 3,
     "duplicate_patterns_merged": 0,
-    "patterns_after": 274,
-    "source": "Scanned all 19 archived `learnings.md` files against `conductor/patterns.md`: 0 duplicates; added 2 un-elevated patterns (`.absolute()` CLI paths under non-default `cwd` across `dub_asr_diar_hardening_20261029` + `audit_hardening_perf_20261127`; offscreen `window.requestActivate()` & `DictListModel.count` bindings from `audit_hardening_perf_20261127` Phase 6)."
+    "patterns_after": 277,
+    "source": "All 19 archived `learnings.md` files unchanged since `5918b24` (0 un-elevated archive items, 0 duplicates); refreshed 3 stale inline bullets and elevated 3 new project-wide patterns from bead-driven work `VieNeuTTSApp-gsns` (`53bc7fb..f0e4a93`) and `VieNeuTTSApp-12xk` (`7161a3c`)."
   },
-  "beads_drift": "CHECKED via `bd list --all --json` and `bd blocked --json` (bd v1.3.0): 666 total / 20 open / 0 in_progress / 1 blocked (`VieNeuTTSApp-nqx.2.3`) / 39 deferred / 606 closed (0 delta since 2026-11-27). `bd blocked --json` reports 2 dependency-blocked items: `VieNeuTTSApp-k47m` (status `open`, blocked by `VieNeuTTSApp-0j8g`) and `VieNeuTTSApp-nqx.2.4` (status `deferred`, blocked by `VieNeuTTSApp-nqx.2.3`). Zero plan.md or epic drift: `conductor/tracks/` is absent, all 18 archived track epics are closed (only `qwen_multiengine_20260920` retains its 5 intentionally deferred/blocked hardware-probe tasks documented in `tracks.md`), and spot-checked open backlog beads (`whnr`, `ndbs`, `b3fd`, `kgve`, `w7r0`) remain legitimately open in code. Sync skipped per user choice (already in sync).",
+  "beads_drift": "CHECKED via `bd list --all --json` and `bd blocked --json` (bd v1.3.0): 668 total / 20 open / 0 in_progress / 1 blocked (`VieNeuTTSApp-nqx.2.3`) / 39 deferred / 608 closed (+2 closed since 2026-11-30: `VieNeuTTSApp-gsns` and `VieNeuTTSApp-12xk`). `bd blocked --json` reports 2 dependency-blocked items: `VieNeuTTSApp-k47m` (status `open`, blocked by `VieNeuTTSApp-0j8g`) and `VieNeuTTSApp-nqx.2.4` (status `deferred`, blocked by `VieNeuTTSApp-nqx.2.3`). Zero plan.md or epic drift: `conductor/tracks/` is empty and all archived track epics remain closed. Sync skipped per user choice (already in sync).",
   "known_baseline_failures": {
     "documented": "tests/unit/test_stream_playback.py::TestRealQtSmoke::test_real_qaudiosink_offscreen_smoke (device-less host, bead VieNeuTTSApp-3iy), x64-cell Qwen/GGUF host-cell tests on linux-aarch64 (beads VieNeuTTSApp-4jwz / VieNeuTTSApp-x898), the two `audio.cpp` runtime tests in tests/unit/test_ai_models.py on linux-aarch64 (unsupported platform), and system ffmpeg 6.1.1 alimiter peak in test_mux_dubbed_video_replace_and_duck_modes",
     "loaded_host_flakes": "1-2 varying order/load-sensitive failures per full -n auto run on a busy host; prefer -n 4 for a clean read"
   },
-  "notes": "Scope: `all`. Full refresh at `9e51400` syncing `product-guidelines.md`, `code_styleguides/{python,pyside6}.md`, `product.md`, `tech-stack.md`, `workflow.md`, `patterns.md`, and `refresh_state.json`."
+  "notes": "Scope: `all`. Full refresh at `1146d26` syncing `tech-stack.md`, `product.md`, `workflow.md`, `patterns.md`, and `refresh_state.json`."
 }

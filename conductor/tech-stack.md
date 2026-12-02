@@ -2,6 +2,7 @@
 
 > Documenting the **existing** stack from `PROJECT_PLAN.md` (brownfield).
 > No proposed changes — verified against the plan.
+<!-- refreshed 2026-12-02 (2): full refresh (`6db33ef..7f0e58e`, 4 commits). App version bumped `0.4.0` -> **`0.4.1`** (`004f4b6`: `pyproject.toml`, `src/vienetts_app/__init__.py`, `uv.lock`, `packaging/vienetts-app.spec` `CFBundleShortVersionString` fallback, new `packaging/release-notes/v0.4.1.md`) and **v0.4.1 released** (tag `v0.4.1` at `7f0e58e`, published 2026-12-02 with `VieNeuTTS-0.4.1-linux-x64.zip`, `-macos-arm64.dmg`, `-windows-x64.zip`; four Release runs: `004f4b6` lint red on linux/macOS + Windows tests red → `0751768` Windows tests red → `3f19355` linux tests red → `7f0e58e` green). Release-gate fixes: `0751768` (ruff 0.17.6 `SIM102` in `app.py` / `core/qwen_protocol.py`; `release.yml` lint step now `python -m ruff ...` under `shell: bash`; `core/paths.to_extended` normalizes drive-absolute/UNC inputs with `ntpath.normpath` on every OS; `core/managed_install._path_within_root` strips the `\\?\` prefix on both sides via `_normalize_containment_path`; explicit `encoding="utf-8"` in `scripts/build_qwen_gguf_runtime.py`), `3f19355` (diarization progress test keeps its monotonic ramp on stdout), `7f0e58e` (`core/qwen_engine.py` per-generation `_inbox` swap in `_spawn()` + stale-generation guard in `_take()`). Zero third-party dep drift (`vieneu==3.8.6`, 8 direct deps; dev extra still `ruff>=0.6`, local `.venv` ruff 0.16.4). Live gates verified at `7f0e58e`: suite 1723 collected / 1704 selected (19 benchmark deselected; `-m "not slow"` → 1688, `-m "not slow and not benchmark"` → 1669; +0 / +0), `tests/unit/test_packaging_i18n.py` 4/4 passed, `ruff check .` + `ruff format --check .` green (213 files), i18n 1321/1321 finished (0 unfinished, 0 obsolete/vanished), 8 workflows, 19 archived tracks. -->
 <!-- refreshed 2026-12-02: full refresh (`5918b24..1146d26`, 8 commits, bead-driven `VieNeuTTSApp-gsns` + `VieNeuTTSApp-12xk`). Upgraded `vieneu` `3.3.0` -> **`3.8.6`** in `pyproject.toml`/`uv.lock` (transitive stray `perth==1.0.0` removed, `sea-g2p>=0.9.1`); bumped `core/official_model_manifest.py` `OFFICIAL_MODEL_FORMAT` `official-v1` -> **`official-v2`** (`pnnbao-ump/VieNeu-TTS-v3-Turbo` @ `61b85e3d937fbbacb387714180e8182823512523`, 5 refreshed `onnx_int8/*` digests; `denoiser.onnx`, `speaker_encoder.onnx`, and `MOSS-Audio-Tokenizer-Nano-ONNX` @ `ceff0d07` unchanged); added 4th engine profile `vieneu_nano` (`VieNeu-TTS v3 Nano (CPU)`, `pnnbao-ump/VieNeu-TTS-v3-Nano` @ `aba295eb96a6fa6003ebe417cc1f2802a7adc1dc`, 24 kHz -> 48 kHz `StreamingResampler`, 140-char `VIENEU_NANO_MAX_CHARS`, 11 presets, isolated `voices_nano.json`); expanded VieNeu Turbo catalog to 25 presets with 10 `featured` ranks, transparent `voice_aliases`, `strip_encoder_pad_frame` clone sanitization, CUDA fused-scheduler `_sdk_stream_chunk_frames` seam, and `phoneme_dict` IPA overrides (`Settings`/`GenerationSettings`/`SynthesisContext`/`TTSEngine`/`SettingsVoice.qml`); added 8th GitHub workflow `.github/workflows/vieneu-upstream-update.yml` (weekly Monday 09:00 UTC + `workflow_dispatch` with `dry_run`) backed by pure-stdlib `scripts/check_vieneu_upstream.py` + `tests/unit/test_check_vieneu_upstream.py`. Live gates verified: suite 1723 collected / 1704 selected (19 benchmark deselected; `-m "not slow"` -> 1688, `-m "not slow and not benchmark"` -> 1669), `tests/unit/test_packaging_i18n.py` 4/4 passed, `ruff check .` + `ruff format --check .` green (213 files), i18n 1321/1321 finished (0 unfinished, 0 obsolete/vanished), 19 archived tracks. -->
 <!-- refreshed 2026-09-10: no pyproject/uv.lock dep drift (vieneu 3.3.0, PySide6 6.11.2, app v0.1.14); v0.1.9 -cuda bundles withdrawn in v0.1.11 for managed CUDA runtime; MP3 export via libsndfile (no new dep); benchmark marker exclusion; release notes v0.1.1–v0.1.14 -->
 <!-- refreshed 2026-09-10 (2): CI now main-pushes + PRs only (feature-branch pushes excluded); v0.1.14 pro-audio Studio deck; Paragraph tab document/queue mode split; Settings engine/CUDA/model-source card split; test items 872 collected / 860 selected (12 benchmark deselected) -->
@@ -516,7 +517,7 @@ an explicit stored choice is never overridden):
 ## Build & Dev Tooling
 - Build backend: hatchling (wheel packages `src/vienetts_app`); console
   script `vienetts-app` → `vienetts_app.__main__:main`. Current version
-  0.4.0.
+  0.4.1.
 - Synthesis pipeline (2026-09-03): immutable job values
   (`core/jobs.py`: SynthesisJob/JobChunk/JobTerminal) admitted via FIFO
   (`workers/job_queue.py`) to the single worker; incremental validated WAV
@@ -546,7 +547,7 @@ an explicit stored choice is never overridden):
   package at the same relative layout, so no frozen-mode code paths are
   needed; torch/transformers excluded (CPU build stays torch-free).
 - **Shipped (2026-09-04):** curated release notes per version in
-  `packaging/release-notes/v0.1.1.md`–`v0.4.0.md`; windowed `.exe`
+  `packaging/release-notes/v0.1.1.md`–`v0.4.1.md`; windowed `.exe`
   stdio→devnull so packaged GUI builds can download + synthesize (184b600).
 - **Shipped (2026-09-06…10):** in-app update checks (`core/updates.py`,
   v0.1.6: platform-aware GitHub Releases matching, variant-aware for the
@@ -653,7 +654,8 @@ an explicit stored choice is never overridden):
   collected / 1261 selected (17 benchmark deselected); `ruff check .` +
   `ruff format --check .` green (192 files); i18n 1216/1216 finished; no root
   dependency drift (`pyproject.toml` / `uv.lock` version bumped to 0.4.0).
-- **Post-v0.4.0 on `main` (unreleased, 2026-10-29 … 2026-11-27):**
+- **Shipped (2026-12-02, v0.4.1, tagged `7f0e58e`; built on `main`
+  2026-10-29 … 2026-12-02):** Notes: `packaging/release-notes/v0.4.1.md`.
   - Track `dub_asr_diar_hardening_20261029` (`16fb3d2..f5ebfce`, epic `9hzp`,
     archived): declared direct `soxr>=1.0`, `onnxruntime>=1.20.0`, and
     `kaldi-native-fbank>=1.20` in `pyproject.toml` (already transitive via
@@ -688,7 +690,7 @@ an explicit stored choice is never overridden):
     + `qwenModelsModel` `DictListModel`, and QML lazy `AppButton` Canvases,
     virtualized `StudioTab` `ListView`, single-Canvas `StudioTimeline`, and
     lazy `SubtitleVideoPreview` `MediaPlayer`.
-  - **Post-v0.4.0 VieNeu 3.8.6 & upstream monitor (2026-12-02, bead-driven):**
+  - **VieNeu 3.8.6 & upstream monitor (2026-12-02, bead-driven):**
     - Epic `VieNeuTTSApp-gsns` (`53bc7fb..f0e4a93`): upgraded `vieneu`
       `3.3.0` → `3.8.6`, refreshed `core/official_model_manifest.py` to
       `official-v2` (`61b85e3d`), added `vieneu_nano` CPU profile (`v3-Nano`
@@ -705,7 +707,25 @@ an explicit stored choice is never overridden):
       and `tests/unit/test_check_vieneu_upstream.py` to check PyPI `vieneu`
       and HF Turbo/Nano/MOSS revisions and maintain one deduplicated
       `upstream-update` tracking issue.
-  - Current live gate (`1146d26`, 2026-12-02): 1723 collected / 1704 selected
+  - **v0.4.1 release + release-gate fixes (2026-12-02, `004f4b6..7f0e58e`):**
+    version bump to 0.4.1 (`pyproject.toml`, `__init__.py`, `uv.lock`, spec
+    `CFBundleShortVersionString` fallback) with notes in
+    `packaging/release-notes/v0.4.1.md`. The Release workflow needed four runs
+    before publishing (`004f4b6` lint red on linux/macOS + Windows tests red →
+    `0751768` Windows tests red → `3f19355` linux tests red → `7f0e58e` green).
+    Fixes: ruff 0.17.6 `SIM102` in `app.py` / `core/qwen_protocol.py`, and the
+    `release.yml` lint step moved to `python -m ruff …` under `shell: bash`
+    (`0751768`); `core/paths.to_extended` normalizes drive-absolute/UNC inputs
+    with `ntpath.normpath` on every OS (only relative inputs go through
+    `os.path.abspath`); `core/managed_install._path_within_root` strips the
+    `\\?\` prefix on both sides (`_normalize_containment_path`); explicit
+    `encoding="utf-8"` writes; the diarization progress test keeps its
+    monotonic ramp on one pipe (`3f19355`); and `core/qwen_engine.py` swaps to
+    a fresh per-generation `_inbox` in `_spawn()` with a stale-generation guard
+    in `_take()` (`7f0e58e`). Published assets: `VieNeuTTS-0.4.1-linux-x64.zip`,
+    `VieNeuTTS-0.4.1-macos-arm64.dmg`, `VieNeuTTS-0.4.1-windows-x64.zip`. No
+    dependency change (dev extra is still the unpinned `ruff>=0.6`).
+  - Current live gate (`7f0e58e`, 2026-12-02): 1723 collected / 1704 selected
     (19 benchmark deselected; `-m "not slow"` → 1688, `-m "not slow and not
     benchmark"` → 1669); `tests/unit/test_packaging_i18n.py` 4/4 passed;
     `ruff check .` + `ruff format --check .` green (213 files); i18n 1321/1321
